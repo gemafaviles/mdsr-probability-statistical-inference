@@ -1,0 +1,200 @@
+---
+title: "Tarea: Fundamentos de Estadística"
+subtitle: "Máster en Data Science & Business Analytics (con R Software)"
+author: 
+  - Gema Fernández-Avilés Calderón
+  - 📧 Gema.FAviles@uclm.es
+format: 
+  html:
+    theme: cerulean
+    highlight-style: ayu-mirage
+    self-contained: true
+  # date: "`r Sys.Date()`"
+    embed-resources: true
+    toc-title: Summary
+    toc: true
+    number-sections: true
+    preview-links: auto
+    code-link: true
+#    code-fold: true
+number-sections: true
+execute:
+  code-overflow: scroll
+#  code-fold: true
+  echo: false
+  eval: false
+  output: true
+  include: true
+  freeze: auto
+  fig-height: 5
+  warning: false
+  comment: "#>"
+  code-line-numbers: true
+  code-copy: true
+---
+
+
+<center>
+
+<img src="img/logo_master.png" height="100px"/>
+
+</center>
+
+
+
+# Práctica de Fundamentos de Estadística.
+
+Para estudiar el precio por metro cuadrado de las viviendas en Madrid, se utiliza la base de datos `precios_madrid.xlsx`. **Asumiendo** que la variable Precio de la vivienda (€/m2) se distribuye según una ley de probabilidad **Normal**, se pide, comentando los resultados obtenidos:
+
+```{r}
+# Lectura de librerías
+library(fitdistrplus)
+library(readxl)
+library(tidyverse)
+library(janitor)
+```
+
+```{r}
+# Carga de datos
+data_path <- "data/precios_madrid.xlsx"
+precios_madrid <- read_excel(data_path) |>
+  clean_names()
+head(precios_madrid)
+```
+
+
+
+1) Calcular los principales estadísticos descriptivos de la variable `precio.house.em2`.
+
+```{r sol_descriptivos}
+psych::describe(precios_madrid$precio_house_em2)
+```
+
+2) Realizar un análisis gráfico (`boxplot`, `violin`, `histograma`) de la variable precio de la vivienda. 
+
+```{r sol_graficos}
+ggplot(precios_madrid, aes(x = "", y = precio_house_em2)) +
+  geom_violin(fill = "lightgreen", alpha = 0.6, width = 0.8, trim = FALSE) +
+  geom_boxplot(width = 0.15, fill = "lightblue", color = "black", outlier.color = "red", outlier.shape = 16) +
+  stat_summary(fun = "mean", geom = "point", shape = 23, size = 3, fill = "white", color = "black") +
+  labs(
+    title = "Distribución del precio de la vivienda en Madrid (€/m²)",
+    subtitle = "Gráfico combinado de violín y caja",,
+    y = "Precio (€/m²)",
+    x = NULL
+  ) +
+  theme_minimal()
+ 
+```
+
+
+```{r sol_histograma}
+ggplot(precios_madrid, aes(x = precio_house_em2)) +
+  geom_histogram(binwidth = 500, fill = "lightblue", color = "black", alpha = 0.7) +
+  labs(
+    title = "Histograma del precio de la vivienda en Madrid (€/m²)",
+    x = "Precio (€/m²)",
+    y = "Frecuencia"
+  ) +
+  theme_minimal()
+```
+
+
+1) Estimar por máxima verosimilitud el precio medio de la vivienda (€/m2). Calcule la `P(Precio>7500)`.
+
+```{r sol_a1}
+mle_price <- fitdist(precios_madrid$precio_house_em2, distr= "norm", method = "mle")
+# mle_price
+```
+
+
+```{r sol_a2}
+paste("La estimación de la media poblacional es", mle_price$estimate[1], ", con un error típico de", round(mle_price$sd[1],4))
+```
+
+
+2) Calcule la `P(Precio>7500)`.
+```{r sol_a3}
+p_precio_mayor_7500 <- pnorm(7500, mean=3720.335, sd=1292.469, lower.tail=FALSE)
+p_precio_mayor_7500 
+```
+
+
+
+
+3) Establecer un intervalo de confianza para el precio medio, con un nivel de confianza $(1-\alpha)$ del 95 \%.
+
+```{r sol_b}
+# Se calcula el intervalo de confianza para la media, desconociendo la desviación típica, 
+# a un nivel de confianza del 95% (0.95)
+MeanCI(precios_madrid$precio.house.em2, sd = NULL, trim = 0, method="classic", conf.level=0.95, "two.sided")
+```
+
+4) Calcular un intervalo de confianza para la desviación típica de dicho precio por metro cuadrado con un nivel de confianza del 90 \% .
+
+```{r sol_c}
+# Se calcula el intervalo de confianza para la varianza, a un nivel de confianza del 90% (0.9). 
+# Se aplica la raíz cuadrada para obtener la desviación típica a partir de la varianza.
+sqrt(VarCI(precios_madrid$precio.house.em2, method ="classic", conf.level = 0.9, sides = "two.sided"))
+```
+
+5) Se quiere comparar el precio en los barrios `Embajadores` y `Universidad`. ¿Se puede considerar que la varianza del precio es igual en ambos barrios con un nivel de significación del 1 \%?
+
+```{r sol_d}
+x <- precios_madrid |> filter(barrio=="Embajadores")
+y <- precios_madrid |> filter(barrio=="Universidad")
+
+
+# Se aplica un contraste de hipótesis con un nivel de confianza del 99% (significación del 1%),
+# donde la hipótesis nula es que ambas varianzas son iguales (ratio = 1).
+var.test(x$precio_house_em2, y$precio_house_em2, ratio = 1, alternative="two.sided", conf.level=0.99)
+
+# Como el p-valor obtenido es **0.5996**, que es mayor que el nivel de significación (0.01), se puede considerar que ambas varianzas son iguales.
+
+# Lo mismo se comprueba con el intervalo de confianza obtenido al 99%, donde el valor 1 para el ratio se encuentra dentro de dicho intervalo.
+
+```
+
+6) Teniendo en cuenta el resultado del apartado anterior, ¿podemos afirmar que el precio medio es igual en ambos barrios con un nivel de significación del 1 \%?
+
+```{r sol_e}
+# Se aplica un contraste de hipótesis para las medias, aceptando que ambas precios medios son iguales, 
+# y con un nivel del confianza del 99%.
+
+t.test(x$precio.house.em2, y$precio.house.em2, alternative="two.sided", var.equal = TRUE, conf.level=0.99)
+
+# Como el p-valor obtenido es **0.1143**, que es mayor que el nivel de significación (0.01), se puede considerar que los precios medios en ambos barrios son iguales.
+
+
+```
+
+7) Si se selecciona una vivienda al azar en cada barrio, calcule la probabilidad de que cada una tenga más de 100 $m^2$. Si una vivienda tiene más de 100 $m^2$, calcule la probabilidad de que sea del barrio `Embajadores`.
+
+```{r sol_f}
+library(dplyr)
+
+# Filtrar solo los barrios de interés
+barrios_interes <- c("Embajadores", "Universidad")
+
+prob_mas_100_seleccionados <- precios_madrid |>
+  filter(barrio %in% barrios_interes) |>
+  group_by(barrio) |>
+  summarise(
+    total = n(),
+    mas_100 = sum(sup_const > 100),
+    probabilidad = mas_100 / total
+  )
+
+print(prob_mas_100_seleccionados)
+
+# Probabilidad de que una vivienda con más de 100 m² sea del barrio Embajadores
+prob_embajadores_si_mas_100 <- precios_madrid |>
+  filter(sup_const > 100) |>
+  summarise(
+    total_mas_100 = n(),
+    embajadores_mas_100 = sum(barrio == "Embajadores"),
+    probabilidad = embajadores_mas_100 / total_mas_100
+  )
+
+print(prob_embajadores_si_mas_100$probabilidad )
+```
