@@ -1,0 +1,63 @@
+---
+title: "Distribución Binomial Interactiva"
+format: html
+runtime: shiny
+---
+
+```{r setup}
+#| echo: false
+
+# Instalar y cargar paquetes automáticamente
+paquetes <- c("shiny", "ggplot2")
+
+instalar_si_falta <- function(p) {
+  if (!require(p, character.only = TRUE)) {
+    install.packages(p)
+    library(p, character.only = TRUE)
+  }
+}
+
+invisible(lapply(paquetes, instalar_si_falta))
+
+sliderInput("n", "Número de ensayos (n):", min = 1, max = 50, value = 10)
+sliderInput("p", "Probabilidad de éxito (p):", min = 0, max = 1, value = 0.5, step = 0.01)
+```
+
+
+
+```{r }
+#| echo: false
+
+renderPlot({
+x <- 0:input$n
+y <- dbinom(x, size = input$n, prob = input$p)
+df <- data.frame(x, y)
+
+ggplot(df, aes(x = x, y = y)) +
+geom_segment(aes(xend = x, yend = 0), color = "red", size = 1.2) +
+geom_point(color = "darkred", size = 2) +
+labs(title = "Función de cuantía (PMF)",
+x = "x", y = "P(X = x)") +
+theme_minimal()
+})
+```
+
+
+```{r }
+#| echo: false
+
+renderPlot({
+x <- 0:input$n
+y <- pbinom(x, size = input$n, prob = input$p)
+df <- data.frame(x, y)
+
+ggplot(df, aes(x = x, y = y)) +
+geom_step(direction = "hv", color = "blue", size = 1.2) +
+geom_point(color = "darkblue", size = 2) +
+labs(title = "Función de distribución acumulada (CDF)",
+x = "x", y = "F(X ≤ x)") +
+theme_minimal()
+})
+```
+
+

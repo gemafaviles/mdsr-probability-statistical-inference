@@ -1,0 +1,449 @@
+---
+title: "Fundamentos de Probabilidad"
+subtitle: "Curso: Fundamentos de Estadística"
+author: "Mª Leticia Meseguer Santamaría y Manuel Vargas Vargas"
+institute: "Universidad de Castilla-La Mancha"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    toc: true
+    incremental: true
+    transition: fade
+    code-overflow: wrap
+    highlight-style: github
+    center: false
+    width: 1100
+    height: 700
+execute:
+  echo: true
+  warning: false
+  message: false
+runtime: shiny
+resources: []
+css: |
+  /* Estilo minimal académico: ligeros ajustes */
+  .reveal { font-family: "Helvetica Neue", Arial, sans-serif; }
+  .reveal h1, .reveal h2 { color: #0b3d91; }
+  .reveal .slide-number { color: #666; font-size: 0.9em; }
+---
+
+# Fundamentos de Probabilidad
+
+---
+
+## Introducción
+
+La **probabilidad** es la rama de las matemáticas que cuantifica la **incertidumbre** asociada a fenómenos aleatorios.  
+Se usa para modelar, predecir y tomar decisiones en presencia de información incompleta.
+
+**Objetivos de esta presentación**
+- Dar definiciones formales y ejemplos intuitivos.  
+- Revisar distribuciones discretas y continuas importantes.  
+- Usar **simulación** para contrastar teoría y práctica.  
+- Incluir **elementos interactivos** para experimentar en vivo.
+
+---
+
+## 1. Conceptos básicos — Definiciones ampliadas
+
+**Experimento aleatorio:** proceso repetible cuyos resultados no se pueden predecir con certeza (ej. lanzar un dado).  
+**Espacio muestral (\(\Omega\))**: conjunto de todos los resultados posibles. Ej.: \(\Omega = \{1,2,3,4,5,6\}\).  
+**Suceso (evento):** cualquier subconjunto \(A \subseteq \Omega\).  
+**Probabilidad \(P\):** función que asigna a cada suceso \(A\) un número \(P(A)\in[0,1]\).
+
+### Propiedades importantes
+- Monotonicidad: si \(A \subseteq B\) entonces \(P(A)\le P(B)\).  
+- Probabilidad del complementario: \(P(A^c) = 1 - P(A)\).  
+- Aditividad finita y contable (axiomas de Kolmogorov).
+
+---
+
+## 2. Axiomas formales
+
+1. \(P(A) \ge 0\) para todo \(A\).  
+2. \(P(\Omega) = 1\).  
+3. Si \(A_i\) son disjuntos dos a dos, entonces \(P(\bigcup_i A_i) = \sum_i P(A_i)\).
+
+::: callout-tip
+Estos axiomas garantizan que la probabilidad se comporte como una medida y permiten deducir reglas (regla de la suma, regla de la multiplicación, etc.).
+:::
+
+---
+
+## 3. Probabilidad clásica y frecuentista — ejemplo interactivo
+
+### Idea
+Si los resultados son equiprobables: \(P(A)=\dfrac{\#(A)}{\#(\Omega)}\).  
+Con la visión frecuentista, \(P(A)\) se aproxima por la frecuencia relativa al repetir el experimento muchas veces.
+
+### Simulación interactiva: lanzamiento de dado
+
+```{r}
+#| echo: false
+
+library(shiny)
+
+```
+
+
+
+::: columns
+::: column
+```{r}
+
+# controles en la barra lateral
+sliderInput("nsim_dado", "Número de lanzamientos", min = 100, max = 20000, value = 2000, step = 100)
+actionButton("sim_dado", "Simular")
+```
+:::
+::: column
+```{r}
+# resultado y gráficos
+observeEvent(input$sim_dado, {
+  nsim <- input$nsim_dado
+  set.seed(123)
+  lanzamientos <- sample(1:6, size = nsim, replace = TRUE)
+  freqs <- table(factor(lanzamientos, levels = 1:6)) / nsim
+  par(mfrow = c(1,2), mar = c(4,4,2,1))
+  barplot(freqs, main = paste("Frecuencias (n=", nsim, ")", sep=""), ylab = "Frecuencia")
+  abline(h = 1/6, col = "red", lty = 2)
+  hist(lanzamientos, breaks = seq(0.5,6.5, by=1), main = "Histograma de lanzamientos", xlab = "Cara")
+})
+```
+:::
+:::
+
+---
+
+## 4. Probabilidad condicionada e independencia (ampliado)
+
+**Probabilidad condicionada:**
+\[
+P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad P(B)>0.
+\]
+
+**Independencia:** A y B independientes si \(P(A \cap B)=P(A)P(B)\) (equivalente a \(P(A\mid B)=P(A)\)).
+
+### Ejemplo numérico interactivo (tablero 2x2)
+
+::: columns
+::: column
+```{r}
+numericInput("pA", "P(A)", value = 0.4, min = 0, max = 1, step = 0.01)
+numericInput("pB", "P(B)", value = 0.5, min = 0, max = 1, step = 0.01)
+numericInput("pAB", "P(A ∩ B)", value = 0.2, min = 0, max = 1, step = 0.01)
+actionButton("calc_cond", "Calcular")
+```
+:::
+::: column
+```{r}
+observeEvent(input$calc_cond, {
+  P_A <- input$pA; P_B <- input$pB; P_AB <- input$pAB
+  if (P_B <= 0) {
+    cat("P(B) debe ser > 0\n")
+  } else {
+    P_A_given_B <- P_AB / P_B
+    indep <- abs(P_AB - P_A * P_B) < 1e-6
+    cat(sprintf("P(A|B) = %.4f\n", P_A_given_B))
+    cat(sprintf("P(A)P(B) = %.4f\n", P_A * P_B))
+    cat("¿Independientes? ", ifelse(indep, "Sí (en la precisión dada)\n", "No\n"))
+  }
+})
+```
+:::
+:::
+
+---
+
+# Parte II — Distribuciones discretas
+
+---
+
+## 5. Distribución Binomial (desarrollo)
+
+**Definición:** número de éxitos en \(n\) ensayos independientes, cada uno con probabilidad \(p\) de éxito.  
+\[
+P(X=k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k=0,1,\dots,n
+\]
+\[
+E[X] = np,\quad Var(X)=np(1-p).
+\]
+
+### Explorador interactivo: Binomial (pmf + simulación)
+
+::: columns
+::: column
+```{r}
+sliderInput("n_bin", "Número de ensayos (n)", min=1, max=100, value=20)
+sliderInput("p_bin", "Probabilidad de éxito (p)", min=0, max=1, value=0.3, step=0.01)
+sliderInput("nsim_bin", "Tamaño simulación", min=100, max=20000, value=2000, step=100)
+actionButton("run_bin", "Actualizar")
+```
+:::
+::: column
+```{r}
+library(ggplot2)
+library(plotly)
+observeEvent(input$run_bin, {
+  n <- input$n_bin; p <- input$p_bin; nsim <- input$nsim_bin
+  k <- 0:n
+  pmf <- dbinom(k, size = n, prob = p)
+  df <- data.frame(k = k, pmf = pmf)
+  sim <- rbinom(nsim, size = n, prob = p)
+  df_sim <- as.data.frame(table(factor(sim, levels = 0:n)))
+  colnames(df_sim) <- c("k","freq")
+  df_sim$freq <- as.numeric(df_sim$freq) / nsim
+
+  p1 <- ggplot(df, aes(x = k, y = pmf)) +
+    geom_col(fill = "lightblue", color = "black") +
+    labs(title = sprintf("PMF Binomial B(%d, %.2f)", n, p), y = "P(X=k)", x = "k") +
+    theme_minimal()
+
+  p2 <- ggplot(df_sim, aes(x = as.numeric(as.character(k)), y = freq)) +
+    geom_col(fill = "salmon", color = "black") +
+    labs(title = sprintf("Frecuencias simuladas (n=%d)", nsim), x = "k", y = "Frecuencia") +
+    theme_minimal()
+
+  print(plotly::ggplotly(p1))
+  print(plotly::ggplotly(p2))
+})
+```
+:::
+:::
+
+---
+
+## 6. Distribución de Poisson (desarrollo)
+
+**Definición:** modelo para conteo de eventos en un intervalo con tasa \(\lambda\).  
+\[
+P(X=k)=\frac{e^{-\lambda}\lambda^k}{k!},\quad k=0,1,2,\dots
+\]
+\[
+E[X]=\lambda,\quad Var(X)=\lambda.
+\]
+
+### Explorador interactivo: Poisson
+
+::: columns
+::: column
+```{r}
+sliderInput("lambda", "Tasa λ", min = 0.1, max = 20, value = 3, step = 0.1)
+sliderInput("nsim_pois", "Tamaño simulación", min = 100, max = 20000, value = 2000, step = 100)
+actionButton("run_pois", "Simular Poisson")
+```
+:::
+::: column
+```{r}
+observeEvent(input$run_pois, {
+  lam <- input$lambda; nsim <- input$nsim_pois
+  k <- 0:max(20, ceiling(lam*3))
+  pmf <- dpois(k, lambda = lam)
+  df <- data.frame(k = k, pmf = pmf)
+  sim <- rpois(nsim, lambda = lam)
+  df_sim <- as.data.frame(table(factor(sim, levels = k)))
+  colnames(df_sim) <- c("k","freq")
+  df_sim$freq <- as.numeric(df_sim$freq)/nsim
+
+  p1 <- ggplot(df, aes(x = k, y = pmf)) +
+    geom_col(fill = "lightgreen", color = "black") +
+    labs(title = sprintf("PMF Poisson(λ=%.1f)", lam), x = "k", y = "P(X=k)") +
+    theme_minimal()
+  p2 <- ggplot(df_sim, aes(x = as.numeric(as.character(k)), y = freq)) +
+    geom_col(fill = "lightpink", color = "black") +
+    labs(title = sprintf("Frecuencias simuladas (n=%d)", nsim), x = "k", y = "Frecuencia") +
+    theme_minimal()
+
+  print(plotly::ggplotly(p1))
+  print(plotly::ggplotly(p2))
+})
+```
+:::
+:::
+
+---
+
+# Parte III — Distribuciones continuas
+
+---
+
+## 7. Distribución Normal (desarrollo)
+
+**Definición:** \(X \sim N(\mu, \sigma^2)\) tiene densidad
+\[
+f(x)=\frac{1}{\sqrt{2\pi}\sigma}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right).
+\]
+Propiedades: simétrica, función característica particular, suma de normales independientes es normal.
+
+### Explorador interactivo: Normal (densidad + simulación)
+
+::: columns
+::: column
+```{r}
+sliderInput("mu", "Media μ", min = -5, max = 5, value = 0, step = 0.1)
+sliderInput("sigma", "Desviación estándar σ", min = 0.1, max = 5, value = 1, step = 0.1)
+sliderInput("nsim_norm", "Tamaño simulación", min = 100, max = 20000, value = 2000, step = 100)
+actionButton("run_norm", "Actualizar Normal")
+```
+:::
+::: column
+```{r}
+observeEvent(input$run_norm, {
+  mu <- input$mu; sigma <- input$sigma; nsim <- input$nsim_norm
+  x <- seq(mu - 4*sigma, mu + 4*sigma, length.out = 400)
+  dens <- dnorm(x, mean = mu, sd = sigma)
+  df <- data.frame(x = x, dens = dens)
+  sim <- rnorm(nsim, mean = mu, sd = sigma)
+  p1 <- ggplot(df, aes(x = x, y = dens)) +
+    geom_line(size = 1) +
+    labs(title = sprintf("Densidad N(%.2f, %.2f²)", mu, sigma), y = "Densidad", x = "x") +
+    theme_minimal()
+  p2 <- ggplot(data.frame(sim = sim), aes(x = sim)) +
+    geom_histogram(aes(y = ..density..), bins = 40, fill = "lightblue", color = "black") +
+    geom_line(data = df, aes(x = x, y = dens), color = "red", size = 1) +
+    labs(title = "Histograma de simulación vs densidad teórica", x = "x", y = "Densidad") +
+    theme_minimal()
+  print(plotly::ggplotly(p1))
+  print(plotly::ggplotly(p2))
+})
+```
+:::
+:::
+
+---
+
+## 8. Exponencial (breve desarrollo)
+
+**Definición:** \(X\sim \text{Exp}(\lambda)\) con densidad \(f(x)=\lambda e^{-\lambda x}\) para \(x\ge0\).  
+\(E[X]=1/\lambda\), \(Var(X)=1/\lambda^2\). Modelo de tiempos entre eventos de un proceso Poisson homogéneo.
+
+### Explorador: Exponencial
+
+::: columns
+::: column
+```{r}
+sliderInput("lambda_exp", "λ", min = 0.1, max = 5, value = 1, step = 0.1)
+sliderInput("nsim_exp", "Tamaño simulación", min = 100, max = 20000, value = 2000, step = 100)
+actionButton("run_exp", "Simular Exponencial")
+```
+:::
+::: column
+```{r}
+observeEvent(input$run_exp, {
+  lam <- input$lambda_exp; nsim <- input$nsim_exp
+  x <- seq(0, qexp(0.995, rate = lam), length.out = 400)
+  dens <- dexp(x, rate = lam)
+  sim <- rexp(nsim, rate = lam)
+  p1 <- ggplot(data.frame(x = x, dens = dens), aes(x = x, y = dens)) +
+    geom_line() + labs(title = sprintf("Densidad Exp(λ=%.2f)", lam), x = "x", y = "Densidad")
+  p2 <- ggplot(data.frame(sim = sim), aes(x = sim)) +
+    geom_histogram(aes(y = ..density..), bins = 40, fill = "lightgray", color = "black") +
+    geom_line(data = data.frame(x = x, dens = dens), aes(x = x, y = dens), color = "red") +
+    labs(title = "Histograma de simulación vs densidad teórica", x = "x", y = "Densidad")
+  print(plotly::ggplotly(p1))
+  print(plotly::ggplotly(p2))
+})
+```
+:::
+:::
+
+---
+
+# Parte IV — Simulación avanzada y Monte Carlo
+
+---
+
+## 9. Estimación de π por Monte Carlo (interactivo)
+
+Generamos puntos uniformes en el cuadrado \([0,1]^2\) y estimamos \(\pi\) por la razón de puntos dentro del cuarto de círculo.
+
+::: columns
+::: column
+```{r}
+sliderInput("n_pi", "Número de puntos", min = 100, max = 20000, value = 2000, step = 100)
+actionButton("run_pi", "Ejecutar Monte Carlo")
+```
+:::
+::: column
+```{r}
+observeEvent(input$run_pi, {
+  n <- input$n_pi
+  set.seed(2025)
+  x <- runif(n)
+  y <- runif(n)
+  inside <- (x^2 + y^2) <= 1
+  pi_est <- 4 * mean(inside)
+  plot_df <- data.frame(x=x, y=y, inside=inside)
+  library(ggplot2)
+  p <- ggplot(plot_df, aes(x=x,y=y, color=inside)) +
+    geom_point(size=1.5) +
+    coord_fixed() +
+    labs(title = sprintf("Estimación de π = %.6f (n=%d)", pi_est, n), color = "Dentro")
+  print(plotly::ggplotly(p))
+})
+```
+:::
+:::
+
+---
+
+# Parte V — Inferencia Bayesiana (interactivo y pedagógico)
+
+---
+
+## 10. Teorema de Bayes (recordatorio)
+
+\[
+P(\theta \mid D) = \frac{P(D\mid \theta)P(\theta)}{P(D)} \quad\text{o en forma discreta}\quad
+P(A_i\mid B)=\dfrac{P(B\mid A_i)P(A_i)}{\sum_j P(B\mid A_j)P(A_j)}
+\]
+
+### Caso didáctico: test diagnóstico
+- \(A\): estar enfermo.  
+- \(B\): test positivo.  
+Controla prevalencia (prior), sensibilidad y especificidad.
+
+::: columns
+::: column
+```{r}
+sliderInput("prev", "Prevalencia P(A)", min = 0.000, max = 0.5, value = 0.01, step = 0.001)
+sliderInput("sens", "Sensibilidad P(B|A)", min = 0.5, max = 1, value = 0.95, step = 0.01)
+sliderInput("spec", "Especificidad P(B^c|A^c)", min = 0.5, max = 1, value = 0.98, step = 0.01)
+actionButton("run_bayes", "Calcular Bayes")
+```
+:::
+::: column
+```{r}
+observeEvent(input$run_bayes, {
+  prior <- input$prev
+  sens <- input$sens
+  spec <- input$spec
+  P_B_given_A <- sens
+  P_B_given_notA <- 1 - spec
+  P_B <- P_B_given_A * prior + P_B_given_notA * (1 - prior)
+  P_A_given_B <- (P_B_given_A * prior) / P_B
+  cat(sprintf("P(A) = %.4f (prevalencia)\n", prior))
+  cat(sprintf("P(B) = %.4f (probabilidad de test positivo)\n", P_B))
+  cat(sprintf("P(A|B) = %.4f (probabilidad de estar enfermo dada prueba +)\n", P_A_given_B))
+})
+```
+:::
+:::
+
+---
+
+# Conclusiones y recomendaciones
+
+- Entender definiciones y propiedades formales es clave para usar los modelos correctamente.  
+- La simulación complementa la teoría: compara distribuciones teóricas con frecuencias empíricas.  
+- La interactividad acelera la comprensión: prueba distintos parámetros para observar efectos en media, varianza y formas de las distribuciones.
+
+---
+
+## Referencias
+- Ross, S. (2014). *A First Course in Probability*.  
+- Casella, G. & Berger, R. (2002). *Statistical Inference*.  
+- DeGroot, M. & Schervish, M. (2012). *Probability and Statistics*.
+
+---

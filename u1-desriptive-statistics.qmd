@@ -1,0 +1,1646 @@
+---
+title: "Fundamentos de Estadística"
+subtitle: "Máster en Data Science & Business Analytics (con R software)"
+author:   
+  - name: 👩‍🎓 Gema Fernández-Avilés Calderón
+    affiliation: 🏛 Universidad de Castilla-La Mancha
+    email: 📧 gema.faviles@uclm.es
+
+# date: "`r Sys.Date()`"
+bibliography: biblio.bib
+format:
+  revealjs:
+    theme: my_theme.scss
+    scrollable: true
+    toc-title: Index
+    toc: false
+    slide-number: c/t
+    #logo: img/logos_finan.png
+    fig-align: center
+    show-slide-number: all
+    transition: fade
+    background-transition: fade
+    height: 900
+    width: 1600
+    fontcolor: "#262d36"
+    highlight-style: ayu-mirage
+    multiplex: false
+    embed-resources: true
+    code-overflow: scroll
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+    out-width: "50%"
+code-link: true
+execute:
+  code-overflow: scroll
+  echo: true
+  freeze: auto
+  eval: true
+  fig-height: 6
+  warning: false
+  code-fold: true
+  comment: "#>"
+  code-line-numbers: true
+  code-copy: true
+---
+
+
+
+#  {#title-slide data-menu-title="bloque1" aria-label="dddd."}
+
+<!-- background-image="img/r-giralda2.png" -->
+
+[📊 Bloque 1:]{.custom-title-1} [Estadística Descriptiva]{.custom-title-2} 
+<!-- [Gema Fernández-Avilés Calderón<br> Universidad de Castilla-La Mancha]{.custom-author} -->
+[Exploración Inteligente de Datos]{.custom-author}
+
+
+
+```{r}
+#| echo: false
+library(kableExtra)
+library(tidyverse)
+```
+
+
+<!-- https://emods.es/Libro/_book/medidas-de-dispersi%C3%B3n.html -->
+
+<!-- https://www.lcano.com/b/iser/_book/ch-aeduni.html#an%C3%A1lisis-exploratorio-de-variables-cualitativas -->
+
+<!-- https://bookdown.org/aquintela/EBE/variables-discretas-y-continuas.html -->
+
+<!-- https://cdr-book.github.io/Funda-probab.html -->
+
+
+# Agenda
+
+(i) Objetivos de aprendizaje
+
+(ii)  Bibliografía recomendada
+
+(iii)  Resultados esperados
+
+(iv)  Conceptos clave
+
+(v)  ¿Qué hemos aprendido?
+
+
+
+# (i) Objetivos de aprendizaje `r emo::ji("hit")` {background-color="black"}
+
+- Conocer el tipo de variables estadísticas.
+
+- Trabajar con las frecuencias de variables unidimensionales.
+
+
+
+
+# (ii)  Bibliografía recomendada
+
+
+![](img/book-estad.png){width="40%"}
+
+`r emo::ji("book")` @lorenzo2007estadistica, `r emo::ji("book")` @lorenzo2007problemas.
+
+
+
+# (ii) Resultados esperados `r emo::ji("winner")` {background-color="#392969"}
+
+![](img/t0_resultado.png){width="50%" fig-align="center"}
+
+
+
+##  (iii) Conceptos clave `r emo::ji("document")` {background-color="#AB5484"}
+
+### a) Contextualización de la Estadística
+
+### b) Características de una distribución de frecuencias
+
+#### 1. Medidas de posición
+    
++ Central:
+
+      + Media (**aritmética**, geométrica, armónica, ponderada, recortada...)
+      + Mediana
+      + Moda
+
++ No central: 
+    
+      + Percentiles
+      + Deciles
+      + Cuartiles
+    
+#### 2. Medidas de dispersión:
+      
++ Absolutas: 
+
+      + Rango
+      + Varianza
+      + Desviación típica
+    
++ Relativas: 
+
+      + Coeficiente de variación de Pearson
+
+#### 3. Medidas de forma:
+    
++ Asimetría:
+    
+      + Coeficiente de asimetría de Fisher
+
++ Curtosis
+
+      + Coeficiente de curtosis
+      
+#### 4. Box-whisker plot
+
+
+
+
+## ¿Qué es la Estadística Descriptiva (ED)?
+
+::: {.callout-important}
+
+La ED es la parte de la Estadística que se ocupa de la **recogida**, **ordenación**, **presentación** de datos así como de la **descripción** de variables y las relaciones entre ellas.
+:::
+
+### ¿En qué ambito se aplica? EN TODOS
+
+### Los precedentes más antiguos de las estadísticas: los censos
+
++ Civilización china 3050 a.C.
+
++ Civilización egipcia:  2238 a.C.
+
+[Enlace al inicio de la película Ben-Hur](https://bookdown.org/aquintela/EBE/los-precedentes-mas-antiguos-de-las-estadisticas-los-censos.html)
+
+
+## ¿Qué lugar ocupa la Estadística descriptiva en el conjunto de la ESTADÍSTICA?
+
+![](img/t0_dogma1.png){width="70%" fig-align="center"}
+
+
+
+
+## Definición de población y muestra
+
+::: {.callout-important}
+
+# Población, universo o colectivo
+
+Conjunto de elementos que poseen una determinada **característica**. Cada uno de los elementos que forman parte de la población se denomina **unidad estadística** (individuo, objeto...).
+:::
+
+::: {.callout-important}
+
+## Muestra
+
+Subconjunto de individuos de la población. El tamaño de una muestra viene dado por el número de individuos que contiene.
+
+:::
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+![](img/t0_pob_muestra.png){width="90%" fig-align="center"}
+:::
+
+
+::: {.column width="40%"}
+
++ Si la población es pequeña la ED trabaja en la población.
+
++ Si es muy grande pero se dispone de un censo la ED trabaja en la población.
+
+:::
+:::
+
+    
+# Las características a observar dan lugar a diferentes tipos de variables 
+
+::: {.callout-important}
+
+## Variable cuantitativa ($X, Y, Z$)
+
+Describe fenómenos que se puede medir o contar:
+
+    + Discreta: sólo puede tomar valores enteros.
+
+    + Continua: puede tomar cualquier valor real.
+
+:::
+
+::: {.callout-important}
+
+## Variable cualitativa, atributo o factor ($A, B, C$)
+
+Describe fenómenos que no pueden presentarse en valores numéricos. Los resultados de los atributos son las **modalidades**, **categorías** o **niveles**.
+
+    + Nominales: no existe orden entre las categorías.
+
+    + Ordinales: existe orden entre las categorías.
+
+:::
+
+
+## Datos de Florence Nightingale sobre muertes por diversas causas en la guerra de Crimea
+
+![](img/t0_nightingale.png){width="50%" fig-align="center"}
+
+
+
+## Datos de Florence Nightingale sobre muertes por diversas causas en la guerra de Crimea
+
+```{r leer-datos-nightingale}
+#| echo: false
+
+library(HistData)
+
+Nightingale |>
+ # select(date, height, mass, hair_color,  gender, homeworld, species) |>
+  kbl() |>
+  kable_paper(bootstrap_options = "hover", font_size = 20)
+```
+
+
+## Diagrama de la rosa {.smaller}
+
+```{r diagrama-rosa}
+#| echo: false
+
+data(Nightingale)
+
+require(reshape)
+Night<- Nightingale[,c(1,8:10)]
+melted <- melt(Night, "Date")
+names(melted) <- c("Date", "Cause", "Deaths")
+melted$Cause <- sub("\\.rate", "", melted$Cause)
+melted$Regime <- ordered( rep(c(rep('Before Sanitary Commissioners', 12), rep('After Sanitary Commissioners', 12)), 3), 
+                          levels=c('Before Sanitary Commissioners', 'After Sanitary Commissioners'))
+Night <- melted
+
+# subsets, to facilitate separate plotting
+Night1 <- subset(Night, Date < as.Date("1855-04-01"))
+Night2 <- subset(Night, Date >= as.Date("1855-04-01"))
+
+# sort according to Deaths in decreasing order, so counts are not obscured [thx: Monique Graf]
+Night1 <- Night1[order(Night1$Deaths, decreasing=TRUE),]
+Night2 <- Night2[order(Night2$Deaths, decreasing=TRUE),]
+
+# merge the two sorted files
+Night <- rbind(Night1, Night2)
+
+# do both together, with faceting
+cxc <- ggplot(Night, aes(x = factor(Date), y=Deaths, fill = Cause)) +
+ geom_bar(width = 1, position="identity", stat="identity", color="black") + 
+ scale_y_sqrt() +
+ facet_grid(. ~ Regime,  labeller=label_both)
+cxc + coord_polar(start=3*pi/2) +
+	ggtitle("Causes of Mortality in the Army in the East") + 
+	xlab("") +
+  theme_bw()
+
+```
+
+
++ La mayoría de los soldados británicos que murieron durante la Guerra de Crimea murieron por enfermedades más que por heridas u otras causas.  
+
+
++ La tasa de mortalidad fue mayor en el primer año de la guerra, antes de que **llegaran los comisionados sanitarios en marzo de 1855** para mejorar la higiene en los campos y hospitales.
+
+# Distribuciones unidimensionales de frecuencias `r emo::ji("chart_with_upwards_trend")` {background-color="#017eae"}
+
+
+## Tipos de frecuencias
+
+* Frecuencia total: $N$
+* Frecuencia absoluta: $n_i$
+* Frecuencia relativa: $f_i=\frac{n_i}{N}$
+* Frecuencia absoluta acumulada: $N_i=\sum_{i=1}^i n_i$
+* Frecuencia relativa acumulada: $F_i=\sum_{i=1}^i f_i$
+* Distribución de frecuencias: $(x_i; n_i)$
+
+::: {.callout-tip}
+## Observaciones
+
+$\sum n_i = N$ y $\sum f_i = 1$
+
+$N_n = N$ y $F_N = 1$
+:::
+
+# Tabla de frecuencias {background-color="black"}
+
+![](img/t0_tabla_freq.png){width="40%" fig-align="center"}
+
+
+```{r data-yahoo-finance}
+#| echo: false
+#| include: false
+
+library(tidyquant)
+library(tidyverse)
+
+prices <- tq_get(c("^IBEX", "IXD1.BE", "ACS.MC", "REP.MC"), # "AENA.MC",
+  from = "2023-01-01",
+  to = "2023-12-31",
+  get = "stock.prices"
+) # yahoo finance
+
+# redondea a dos decimales los precios de las acciones
+prices <- prices |>
+  mutate(adjusted = round(adjusted, 2))
+
+# gráfica prices utilizando ggplot y facet_wrap
+prices |>
+  ggplot(aes(x = date, y = adjusted, color = symbol)) +
+  geom_line(lwd = 1) +
+  labs(
+    title = "Precios diarios",
+    caption = "Fuente: Yahoo Finance",
+    y = "Precio ajustado",
+    x = "Fecha"
+  ) +
+  facet_wrap(~symbol, scales = "free_y", ncol = 2) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+
+```{r pivota-precios}
+#| echo: false
+#| include: false
+price_wider <- prices |>
+  pivot_wider(names_from = symbol, values_from = adjusted) |>
+  kbl() |>
+  kable_paper(bootstrap_options = "hover", full_width = F, font_size = 20)
+
+price_wider
+```
+
+
+## ¿Y si en vez de trabajar con tablas de frecuencias trabajamos con unos estadísticos que resuman estas tablas?
+
+```{r crea-dataset-inditex}
+#| echo: false
+# crea el dataset de inditex precios diarios
+
+prices_inditex <- prices |>
+  filter(symbol == "IXD1.BE") |>
+  select(date, adjusted) |>
+drop_na()
+
+prices_inditex |>  
+  ggplot(aes(x = date, y = adjusted)) +
+  geom_line(lwd = 1, color = "steelblue") +
+  labs(
+    title = "Precios diarios de la empresa Inditex (2023)",
+    caption = "Fuente: Yahoo Finance. IXD1.BE",
+    y = "Precio ajustado",
+    x = "Fecha"
+  ) +
+  theme_bw()
+```
+
+
+# 1. Medidas de posición `r emo::ji("document")` {background-color="#AB5484"}
+
++ Central:
+
+      + Media (**aritmética**, geométrica, armónica, ponderada, recortada...)
+      + Mediana
+      + Moda
+
++ No central: 
+    
+      + Percentiles
+      + Deciles
+      + Cuartiles
+
+
+# `r emo::ji("book")` `r emo::ji("teacher")` Media aritmética {background-color="#017eae"}
+
+# Media aritmética {background-color="black"}
+
+
+```{r media-aritmetica-inditex}
+#| echo: false
+
+media <- mean(prices_inditex$adjusted)
+
+prices_inditex |>  
+  ggplot(aes(x = adjusted)) +
+  geom_dotplot(binwidth = 0.3, fill = "steelblue") +
+  geom_text(aes(x = media, y = 0), label = "▲", color = "red", size = 10) +
+  labs(
+    title = "Gráfico de puntos de los precios diarios de la empresa Inditex (2023)",
+    caption = "Fuente: Yahoo Finance. IXD1.BE",
+    y = "Frecuencia",
+    x = "Precio"
+  ) +
+  theme_bw()
+
+```
+
+
+
+##  Media aritmética
+
+Dada una distribución de frecuencias $(x_i; n_i)$, la **media aritmética** es:
+
+$$\bar{X}=\frac{\sum_{i=1}^n x_i n_i}{N} = \frac{x_1n_1 + x_2 n_2 + ...+ x_n n_n}{N}$$
+
+
+O en función de las frecuencias relativas: 
+$\bar{X}=\sum_{i=1}^n x_i f_i.$
+
+::: {.callout-note}
+## Nota
+
+Cuando la distribución está agrupada en intervalos, $[L_{i-1}, L_i]$ se utiliza la *marca de clase*, $x_i'$, es decir, el punto medio de cada intervalo:
+
+$$x_i'=\frac{L_{i-1} + L_i}{2}.$$
+:::
+
+
+## Propiedades de la media aritmética
+
+1. La suma de las desviaciones de los valores de la variable respecto a 
+su media es cero: 
+$$\sum_{i=1}^n (x_i - \bar{X}) = 0.$$
+
+2. **(Tma de Köning)**. La media de las desviaciones al cuadrado de los valores de la 
+variable respecto a una constante $k$ se hace mínima cuando $k = \bar{X}$:
+
+$$ \frac{1}{N} \sum_{i=1}^n (x_i - k)^2 n_i \text{ mínimo si }  k= \bar{X}.$$
+3. **Cambio de origen.** Si a todos los valores de una variable, $x_i$, se les
+suma o resta una cantidad constante $“b”$, entonces su media
+también queda aumentada o disminuida en esa cantidad.
+$$y_i = x_i \pm b \Rightarrow \bar{y} = \bar{x} \pm b .$$
+4. **Cambio de escala.** Si todos los valores de una variable, $x_i$, se les
+multiplica o divide por una cantidad constante $“a”$, entonces su
+media también queda multiplicada o dividida por esa cantidad.
+$$y_i = a x_i \Rightarrow \bar{y} = a \bar{x}. $$
+
+5. **Cambio de origen y escala**. Si a todos los valores de una variable, $x_i$, se les
+suma o resta una cantidad constante $“b”$ y se les multiplica o divide por una
+cantidad constante $“a”$, entonces su media queda aumentada o disminuida en
+la cantidad $“b”$ y multiplicada o dividida por la cantidad $“a”$.
+$$y_i = a x_i \pm b \Rightarrow \bar{y} = a \bar{x} \pm b. $$
+6.  Si se dividen los datos de la variable en varias partes, $p$, y conocemos
+la media aritmética de cada parte, entonces se puede calcular la
+media aritmética del total de datos tratando a la media de cada
+subconjunto como datos concretos.
+$$\bar{X} = \frac{\sum_{k=1}^p \bar{x}_k n_k}{N}.$$
+
+
+
+## Ventajas e inconvenientes de la media aritmética 
+
+* Ventajas:
+
+1. En su cálculo **intervienen todos los valores** de la distribución, lo cual parece
+un requisito indispensable de un promedio.
+
+2. Es la medida de tendencia central **más utilizada**.
+
+3. Es **fácil de calcular** y siempre se puede determinar. En distribuciones agrupadas es necesario que los intervalos estén perfectamente definidos.
+
+4. **Es única**.
+
+
+* Inconvenientes:
+
+1. No es una medida robusta, es decir, es muy **sensible a los valores extremos**.
+
+2. **No** se puede calcular en **distribuciones cualitativas**.
+
+3. **No** se puede calcular en distribuciones agrupadas si los **intervalos** son del tipo **menor que o mayor que**.
+
+
+
+
+# `r emo::ji("book")` `r emo::ji("teacher")` Media geométrica {background-color="#017eae"}
+
+
+## Media geométrica
+
+La media geométrica de una distribución de frecuencias $(x_i; n_i)$, que se representa
+por $G$, se define como la raíz $N-$ésima del producto de los valores de la variable
+elevados a sus correspondientes frecuencias absolutas.
+
+$$G = \sqrt[N]{\prod_{i=1}^n x_i^{n_i}} $$
+
+::: {.callout-note}
+
+## Nota
+
++ El logaritmo de la media geométrica es igual a la media aritmética de los
+logaritmos de los valores de la variable:
+$$ log G = \frac{\sum_{i=1}^n log x_i n_i}{N}. $$ 
+
++ Se utiliza para promediar tasas de crecimiento, índices, etc., es decir, cuando las unidades de medida de la variable analizada vienen dadas en forma de tasa.
+:::
+
+
+
+
+
+# `r emo::ji("book")` `r emo::ji("teacher")` Media armónica {background-color="#017eae"}
+
+## Media armónica
+
+La media armónica, $H$, de una distribución de frecuencias $(x_i; n_i)$ se define como la
+inversa de la media aritmética de los inversos de los valores de la variable; esto es:
+$$ H = \frac{N}{\sum_{i=1}^n \frac{n_i}{x_i}}.$$
+
+::: {.callout-note}
+
+## Nota
+
++ No tiene sentido su utilización cuando algún valor de la distribución sea nulo.
+
++ Se utiliza para promediar rendimientos, productividades, etc., es decir, cuando las unidades de medida de la variable analizada vienen dadas en forma de cociente.
+
+:::
+
+
+# `r emo::ji("book")` `r emo::ji("teacher")` Media ponderada {background-color="#017eae"}
+
+## Media ponderada
+
+Cuando la ponderación de los valores de la variable ($w_i$) es distinta de la frecuencia (relativa) se tienen las denominadas medias (aritmética, geométrica y armónica) ponderadas, definidas, respectivamente, como:
+
+$$\bar{X}^* = \frac{\sum_{i=1}^n w_i x_i}{\sum_{i=1}^n w_i}; \quad \quad 
+G^* = \sqrt[\sum_{i=1}^n w_i ]{\prod_{i=1}^n x_i^{w_i}}; \quad \quad
+H^* = \frac{\sum_{i=1}^n w_i}{\sum_{i=1}^n \frac{n_i}{w_i}}.$$
+
+
+::: {.callout-note}
+
+## Relación entre las medias
+
+Si los valores de la variable son todos positivos, se cumple que:
+
+$$G \leq \bar{X} \leq H.$$
+
+:::
+
+
+
+# `r emo::ji("book")` `r emo::ji("teacher")` Mediana {background-color="#017eae"}
+
+
+## Mediana {background-color="black"}
+
+![**¿Niño/niña mediano?**](img/mediana.png){width="60%"}
+
+
+## Mediana
+
+Suponiendo que los valores de la variable están ordenados de menor a mayor, la
+**mediana** se define como aquel valor que divide la distribución de frecuencias de
+forma que el número de frecuencias que quedan a su izquierda es igual al número
+de las que quedan a su derecha.
+
++ Si $N$ es impar: $Me = x_{\frac{N+1}{2}}$
+
++ Si $N$ es par: $Me = \frac{x_{\frac{N}{2}} + x_{\frac{N}{2}+1}}{2}$
+
+
+::: {.callout-note}
+
++ Es menos sensible que la media aritmética a valores extremos porque en su
+determinación no intervienen todos los valores de la variable sino los que
+ocupan las posiciones centrales.
+
++ Cuando se analizan variables cualitativas que vienen dadas en escala ordinal la mediana es la medida de tendencia central más representativa
+
++ Se puede calcular en distribuciones cualitativas y en distribuciones agrupadas
+cuando los intervalos son del tipo menor que o mayor que.
+
+:::
+
+
+
+
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Moda {background-color="#017eae"}
+
+## Moda {background-color="black"}
+
+![**¿Niño/niña "de moda"?**](img/moda.png){width="60%"}
+
+## Moda
+
+La **moda** de una distribución de frecuencias es el valor de la variable que tiene
+mayor frecuencia absoluta, es decir, aquel valor que se repite más veces.
+
+Cálculo:
+
+- Variable discreta: basta buscar el valor con mayor $n_i$.
+
+- Variable agrupada en intervalos:
+  
+    + Misma amplitud: buscamos el intervalo modal con la mayor frecuencia absoluta ($n_i$).
+
+    + Distinta amplitud: buscamos el intervalo modal con la mayor densidad de frecuencia absoluta ($d_i = n_i/c_i$).
+
+
+::: {.callout-note}
+
+Si hay dos valores con la misma frecuencia absoluta máxima, la distribución es bimodal; si hay más de dos, la distribución es multimodal.
+
+:::
+
+
+##  Bi-modal {background-color="black"}
+
+```{r}
+#| echo: false
+#| fig.cap: "Distribución bimodal"
+
+# simula un ejemplo con ggplot con la función geom_hist() de una distribución bimodal que ilustre la llegada de los clientes a un supermercado tomando el eje X valores de 8 a 22, con una media de 10 y una desviación típica de 2 para la primera distribución y una media de 20 y una desviación típica de 2 para la segunda distribución.
+
+set.seed(888)
+x1 <- rnorm(1000, 11, 2)
+x2 <- rnorm(1000, 18.5, 1)
+data_mercado <- c(x1, x2)
+
+# grafica el histograma con ggplot
+ggplot(data.frame(data_mercado), aes(data_mercado)) +
+  geom_histogram(binwidth = 1, fill = "red", color = "white") +
+  labs(x = "Hora de llegada", y = "Frecuencia absoluta", title = "Hora de llegada a un supermercado 24/7") +
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+
+
+
+
+## Relación entre las medidas de tendencia central
+
+
++ Si la distribución es **simétrica**, las tres medidas coinciden.
+
++ Si la distribución es **asimétrica positiva**, la media aritmética se sitúa a la derecha de la mediana y ésta a su vez a la derecha de la moda.
+
++ Si la distribución es **asimétrica negativa**, la media aritmética se sitúa a la derecha de la mediana y ésta a su vez a la derecha de la moda.
+
+
+```{r}
+#| echo: false
+
+# Calcular medidas de tendencia central
+central_tendency <- function(data) {
+  mean <- mean(data)
+  median <- median(data)
+  mode <- round(modeest::mlv(data, method = "meanshift")[1], 0)
+
+  return(c(mean, median, mode))
+}
+
+library(ggplot2)
+# Dibujar histograma con líneas verticales para la media, mediana y moda
+plot_distribution <- function(data, name) {
+  df <- data.frame(x = data)
+  measures <- central_tendency(data)
+
+  ggplot(df, aes(x)) +
+    geom_histogram(aes(y = ..density..), bins = 20, color = "pink", fill = "red", alpha = 1) +
+    geom_vline(aes(xintercept = measures[1]), color = "blue", linetype = "dashed", lwd = 2) +
+    geom_vline(aes(xintercept = measures[2]), color = "green", linetype = "dashed", lwd = 2) +
+    geom_vline(aes(xintercept = measures[3]), color = "purple", linetype = "dashed", lwd = 2) +
+    labs(
+      title = paste(" ", name),
+      subtitle = paste(
+        "Media:", round(measures[1], 2),
+        "Me:", round(measures[2], 2),
+        "Mo:", round(measures[3], 2)
+      ),
+      x = "Valor", y = "Densidad"
+    ) +
+    theme_bw()
+}
+```
+
+```{r}
+#| echo: false
+#| aling: center
+#| caption: Medidas de tendencia central media (azul), mediana (verde) y moda (morado)
+
+set.seed(222) # Para reproducibilidad
+# Definir el número de simulaciones
+n <- 1000
+
+# Simular una distribución exponencial con tasa 1 (asimétrica negativa)
+data_exponential <- rexp(n, rate = 1)
+
+# Simular una distribución gamma con forma 2 y tasa 2 (asimétrica positiva)
+data_beta <- rbeta(n, 10, 0.5)
+
+# Simular una distribución normal con media 0 y desviación estándar 1
+data_normal <- rnorm(n, mean = 0, sd = 1)
+
+# Dibujar histograma con líneas verticales para la media, mediana y moda
+sim <- plot_distribution(data_normal, "Simétrica")
+asim_izq <- plot_distribution(data_exponential, "Asim. positiva")
+asim_dcha <- plot_distribution(data_beta, "Asim. negativa")
+
+# library("cowplot")
+# asim_izq
+# sim
+# asim_dcha
+
+ggpubr::ggarrange(sim, asim_izq, asim_dcha, ncol = 3, nrow = 1)
+```
+
+
+
+
+
+
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Medidas de posición no central {background-color="#017eae"}
+
+## {background-color="black"}
+
+![](img/percentil_girls.png){width="60%"}
+
+
+
+
+# Medidas de posición no central 
+
++ **Cuartiles:** $Q_1$, $Q_2$ y $Q_3$. Dividen la distribución en cuatro partes; cada una contiene el 25% de los datos:.
+
+$$ Q_1= \frac{N}{4}, \quad   Q_2= \frac{2N}{4}=\frac{N}{2}= Me, \quad Q_3= \frac{3N}{4}.$$
+
++ **Deciles:** $D_1$, $D_2$, $D_3$, ..., $D_7$, $D_8$ y $D_9$. Dividen la distribución en diez partes; cada una contiene el 10% de los datos.
+
++ **Percentiles:** $P_1$, $P_2$, $P_3$, ..., $P_{99}$. Dividen la distribución en cien partes; cada una contiene el 1% de los datos
+
+
+## {background-color="black"}
+
+```{r}
+#| echo: false
+# Definir el número de simulaciones
+n <- 12 * 10
+
+# Simular ingresos mensuales con una distribución log-normal
+set.seed(123) # Para reproducibilidad
+monthly_revenue <- rlnorm(n, meanlog = 10, sdlog = 0.5)
+
+# Calcular cuartiles
+quartiles <- quantile(monthly_revenue, probs = 0:4 / 4)
+
+# Dibujar histograma con líneas verticales para los cuartiles
+data_income <- data.frame(income = monthly_revenue)
+
+
+ggplot(data_income, aes(income)) +
+  geom_histogram(aes(y = ..density..), bins = 30, fill = "red", alpha = 0.5) +
+  geom_vline(aes(xintercept = quartiles[2]), color = "red", linetype = "dashed", lwd = 1) +
+  geom_vline(aes(xintercept = quartiles[3]), color = "red", linetype = "dashed", lwd = 1) +
+  geom_vline(aes(xintercept = quartiles[4]), color = "red", linetype = "dashed", lwd = 1) +
+  labs(
+    title = "Distribución de ingresos mensuales",
+    # subtitle=paste("Cuartiles (azul):", round(quartiles, 2)),
+    x = "Ingresos", y = "Densidad"
+  ) +
+  theme_bw()
+```
+
+
+```{r}
+#| echo: false
+cat("Cuartiles:\n")
+print(quartiles)
+```
+
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Momentos potenciales {background-color="#017eae"}
+
+## Momento de orden $r$ respecto a un origen $O$
+
+Los **momentos de una distribución** son valores característicos de la misma deducidos a partir de todos los valores de la distribución, de modo que si dos distribuciones son iguales, todos sus momentos son también iguales
+
+
+$$m_r=\sum_{i=1}^n (x_i-O)^r \frac{1}{N}$$
+
+donde $O$ es un número real cualquiera y $r$ el orden del momento.
+
+En función de los valores que tome $O$, se pueden considerar dos tipos de momentos: 
+
+(i) **respecto al origen** si $O=0$, y    
+
+(ii) **respecto a la media aritmética** si $O=\bar{x}$ o momentos centrales.
+
+
+## (i) Momentos respecto al origen: $O=0$
+
+Generalmente se representan por $a_r$ y se obtienen cuando $O=0$, es decir:
+$$a_r=\sum_{i=1}^n  \frac{x_i^r n_i}{N}$$
+Los primeros momentos respecto al origen son:
+
+$$a_1=\bar{x}; \quad a_2= \sum_{i=1}^n \frac{x_i^2 n_i}{N}, \quad a_3= \sum_{i=1}^n \frac{(x_i)^3 n_i}{N},...$$
+
+## (ii) Momentos respecto a la media: $O=\bar{x}$
+
+Se representan por $m_r$ y se obtienen cuando $O=\bar{x}$, por lo que:
+
+$$m_r= \frac{ \sum_{i=1}^n (x_i-\bar{x})^r n_i}{N}$$
+Los primeros momentos respecto la media son:
+$$m_0=1; \quad, m_1=0; \quad m_2= \frac{ \sum_{i=1}^n (x_i-\bar{x})^2 n_i}{N}, \quad m_3= \sum_{i=1}^n \frac{(x_i-\bar{x})^3 n_i}{N},...$$
+
+
+
+
+# 2. Medidas de dispersión `r emo::ji("document")` {background-color="#AB5484"}
+
+**Absolutas**  
+
+    + Rango
+    + Varianza
+    + Desviación típcia
+    
+
+**Relativas** 
+
+    + Coeficiente de variación
+
+**Anexo**
+
+    + Teorema de Chebyshev
+    + Tipificación
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Rango o recorrido {background-color="#017eae"}
+
+
+#  {background-color="black"}
+
+```{r}
+#| echo: false
+
+# puedes ordenar los valores de "IXD1.BE" del objeto prices_weekly y con la función geom_dotplot de ggplot2 dibujar un gráfico de puntos e ilustrar el concepto de rango, añadiendo una flecha que señale el valor máximo y mínimo
+
+#media <- mean(prices_inditex$adjusted)
+
+prices_inditex |>  
+  ggplot(aes(x = adjusted)) +
+  geom_dotplot(binwidth = 0.3, fill = "steelblue") +
+  geom_segment(aes(x = min(adjusted), xend = max(adjusted), y = 0, yend = 0), size = 2,
+               arrow = arrow(length = unit(0.5, "cm"), ends = "both", type = "closed"), color = "red") +
+  labs(title = "Rango de los valores de Inditex", x = "Precio", y = " ") +
+  theme_bw()
+
+```
+
+
+
+## Rango o recorrido
+
+Es la diferencia entre el valor máximo y el valor mínimo de la variable.
+
+$$R=X_{max}-X_{min}$$
+
+::: {.callout-note}
+
+## Rango intercuartílico:
+
+$$IQR: Q3 - Q1$$
+
+::: 
+
+
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Varianza {background-color="#017eae"}
+
+## {background-color="black"}
+
+
+```{r}
+#| echo: false
+# Definir el número de simulaciones
+n <- 12 * 10
+
+# Simular ingresos mensuales con una distribución normal
+set.seed(123) # Para reproducibilidad
+monthly_revenue1 <- rnorm(n, mean = 10, sd = 0.5)
+monthly_revenue2 <- rnorm(n, mean = 10, sd = 1.5)
+
+# Dibujar histogramas
+df1 <- data.frame(x = monthly_revenue1, Empresa = "Google")
+df2 <- data.frame(x = monthly_revenue2, Empresa = "Apple")
+df <- rbind(df1, df2)
+
+ggplot(df, aes(x, fill = Empresa)) +
+  geom_histogram(aes(y = ..density..), bins = 30, alpha = 0.9, position = "identity") +
+  geom_vline(aes(xintercept = mean(monthly_revenue1)), color = "grey", linetype = "dashed", lwd = 2) +
+  geom_vline(aes(xintercept = mean(monthly_revenue2)), color = "darkgrey", linetype = "dashed", lwd = 2) +
+  labs(
+    title = "Distribución de salarios mensuales",
+    x = "Salarios (miles de $)", y = "Densidad"
+  ) +
+  facet_wrap(~Empresa) +
+  theme_bw()
+```
+
+
+  
+## Varianza
+
+Es la media aritmética de los cuadrados de las desviaciones entre los valores de la variable y la media aritmética, siendo, por la segunda propiedad de la media aritmética, una medida de dispersión óptima
+
+$$S^2_X=\frac{\sum_{i=1}^n (x_i-\bar{x})^2n_i}{N}$$
+
+
+
+A mayor valor de la varianza, mayor dispersión y por tanto menor representatividad de la media aritmética entre el conjunto de los datos.
+
+::: {.callout-note}
+## Nota
+
+La varianza viene medida en las unidades de la variable al cuadrado.
+:::
+
+
+# 
+
+::: {#exm-1} 
+
+## Varianza de los valores de Inditex `r emo::ji("worker")`
+
+:::
+
+```{r}
+#| echo: false
+
+# Con los valores de "IXD1.BE" del objeto prices_inditex y con ggplot2 dibuja un gráfico representando los valores y su diferencia respecto a la media para ilustrar el concepto  de varianza y añade la diferencia entre el valor y la media con texto
+
+prices_inditex |>
+  ggplot(aes(x = date, y = adjusted)) +
+  geom_point(color = "steelblue") +
+  geom_hline(aes(yintercept = mean(adjusted)), color = "red") +
+  geom_segment(aes(x = date, xend = date, y = adjusted, yend = mean(adjusted)), color = "red") +
+  geom_text(aes(x = date, y = adjusted, label = round(adjusted - mean(adjusted), 2)), color = "red", hjust = 1.1, vjust = 0.5) +
+  labs(title = "Varianza de los valores de Inditex", x = "Fecha", y = "Valores") +
+  theme_bw()
+```
+
+
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+```{r}
+#| echo: false
+
+# suma las diferencias de los valores  de "IXD1.BE" del objeto prices_inditex respecto a la media y comprueba que es igual a cero
+
+suma_dif_xi_mean <- prices_inditex |>
+  summarise(Suma = round(sum(adjusted - mean(adjusted)), 2))
+```
+
+
+```{r}
+suma_dif_xi_mean
+```
+
+::: 
+
+
+::: {.column width="50%"}
+
+```{r}
+#| echo: false
+
+# calcula la varianza de los valores de IXD1.BE del objeto prices_weekly
+var_inditex <- prices_inditex |>
+  summarise(Varianza = var(adjusted))
+```
+
+
+```{r}
+var_inditex
+```
+:::
+
+::: 
+
+
+
+
+## Propiedades de la varianza
+
+1. Es siempre positiva o nula: $S^2_X \geq 0$
+
+2. $$ S^2_X=\frac{\sum_{i=1}^n x_i^2n_i}{N}- \left( \frac{\sum_{i=1}^n x_in_i}{N} \right ) = \frac{\sum_{i=1}^n x_i^2n_i}{N} - \bar{X}^2 = a_2 - a_1^2 $$
+
+3. Si tenemos $k$ subconjuntos de datos con $n_1, n_2, ..., n_k$ datos cada uno, con varianzas $S^2_{X_1}, S^2_{X_2}, ..., S^2_{X_k}$, entonces la varianza del conjunto de datos completo es:
+
+$$ S^2_X= \underbrace{\frac{\sum_{k=1}^p S^2_{X_i} N_i}{N}}_{varianza \\intragrupos} + \underbrace{\frac{ \sum_{k=1}^p \left(  \bar{x}_i - \bar {x}  \right )^2 N_i}{N}}_{varianza\\ intergrupos} $$
+
+4. La varianza de una constante es cero: $S^2_{c}=0$
+
+5. La varinaza no varía ante cambios de origen: 
+
+$$ y_i = x_i \pm b \Rightarrow S_Y^2 = S_X ^2$$
+
+
+6. La varianza de una constante por una variable es la constante al cuadrado por la varianza de la variable: $y_i = ax_i \Rightarrow = S_Y^2 = a^2 S_X^2$.
+
+7. La varianza de una suma de variables es la suma de las varianzas de las variables más el doble del producto de las covarianzas de las variables: $S^2_{X+Y}=S^2_{X}+S^2_{Y}+2Cov(X,Y)$
+
+::: {.callout-note}
+
+## Nota
+
+Si las variables son independientes la covarianza es cero y por tanto la varianza de la suma de variables es la suma de las varianzas de las variables.
+
+$$ S^2_{X+Y}=S^2_{X}+S^2_{Y} $$
+
+:::
+
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Desviación típica {background-color="#017eae"}
+
+## Desviación típica
+
+Es la raíz cuadrada con signo positivo de la varianza:
+
+$$S_X= + \sqrt{S^2_X}$$
+
+::: {.callout-note}
+## Nota
+
+La desviación típica  viene medida en las mismas unidades que la variable.
+:::
+
+
+Propiedades:
+
+1. Es no negativa: $S_X \geq 0$
+
+2. Es también una medida de dispersión óptima.
+
+3. Se calcula como: $S_X=\sqrt{a_2 - a_1^2}$
+
+4. No le afectan los cambios de origen.
+
+5. Sí le afectan los cambios de escala. $S_{ax}=|a|S_X$
+
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Teorema de Tchevichev {background-color="#017eae"}
+
+
+#  {background-color="black"}
+
+```{r}
+#| echo: false
+
+set.seed(1234)
+n <- 1000
+x <- rnorm(n, mean = 0, sd = 1)
+df <- data.frame(x)
+
+df |>
+  ggplot(aes(x = x)) +
+  geom_histogram(bins = 30, fill = "pink", color = "white") +
+  geom_vline(aes(xintercept = mean(x)), color = "red") +
+  geom_vline(aes(xintercept = mean(x) + 2 * sd(x)), color = "darkgreen") +
+  geom_vline(aes(xintercept = mean(x) - 2 * sd(x)), color = "darkgreen") +
+  geom_vline(aes(xintercept = mean(x) + 3 * sd(x)), color = "red") +
+  geom_vline(aes(xintercept = mean(x) - 3 * sd(x)), color = "red") +
+  geom_text(aes(x = mean(x) + 2 * sd(x), y = 30, label = "95%"), color = "darkgreen") +
+  geom_text(aes(x = mean(x) + 3 * sd(x), y = 15, label = "99.7%"), color = "red") +
+  geom_segment(aes(x = mean(x) - 2 * sd(x), xend = mean(x) + 2 * sd(x), y = 25, yend = 25), color = "darkgreen", arrow = arrow(length = unit(0.3, "cm"))) +
+  geom_segment(aes(x = mean(x) - 3 * sd(x), xend = mean(x) + 3 * sd(x), y = 10, yend = 10), color = "red", arrow = arrow(length = unit(0.3, "cm"))) +
+  labs(title = "Teorema de Tchevichev", x = "Valores", y = "Frecuencias") +
+  theme_bw()
+```
+
+
+
+## Teorema de Tchevichev
+
+Sea $X$ una variable aleatoria con media $\bar{x}$ y desviación típica $S_x$. 
+
++ Al menos las tres cuartas partes de las observaciones están entre la 
+media y mas/menos 2 desviaciones típicas.
+
++ Al menos las el 90% de las observaciones están entre la media y 
+más/menos 3 desviaciones desviaciones típicas,
+
++ Si la distribución de las observaciones es `normal`:
+
+  - El 68% de las observaciones están entre la media y 
+más/menos una desviación típica.
+
+  - El 95% de las observaciones están entre la media y
+más/menos dos desviaciones típicas.
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Coeficiente de variación {background-color="#017eae"}
+
+## Coeficiente de variación
+
+**Es una medida de dispersión relativa que permite comparar la dispersión de dos variables que se expresan en unidades distintas.**
+
+$$CV_X=\frac{S_X}{\bar{X}}$$
+
++ Si CV es alto, $X$ está muy dispersa, luego la media no es representativa.
+
++ Si CV es bajo, $X$ no está muy dispersa, luego la media sí es representativa
+
++ Si $CV_X < CV_Y$, entonces $X$ está menos dispersa que $Y$.
+
+
+**Propiedades:**
+
++ Representa el número de veces que la $S_X$ contiene a la $\bar{X}$
+
++ Utiliza toda la información de la distribución.
+
++ Se anula cuando la desviación típica es cero.
+
++ Cuando la media aritmética es cero, no tiene sentido su cálculo.
+
++ Puede expresarse también en porcentaje, simplemente multiplicando la expresión anterior por 100.
+
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Tipificación {background-color="#017eae"}
+
+
+## Tipificación
+
+Es el proceso de transformar una variable en otra que tenga media 0 y desviación típica 1.
+
+$$z_i=\frac{x_i-\bar{x}}{S_x}$$
+
+# 3. Medidas de forma `r emo::ji("document")` {background-color="#AB5484"}
+
+- **Asimetría**
+
+- **Curtosis**
+
+
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Asimetría {background-color="#017eae"}
+
+# {background-color="black"}
+
+
+
+```{r}
+#| echo: false
+
+############## crea funciones
+
+# Calcular medidas de tendencia central
+central_tendency <- function(data) {
+  mean <- mean(data)
+  return(mean)
+}
+
+library(ggplot2)
+# Dibujar histograma con líneas verticales para la media, mediana y moda
+plot_distribution <- function(data, name) {
+  df <- data.frame(x = data)
+  measures <- central_tendency(data)
+
+  ggplot(df, aes(x)) +
+    geom_histogram(aes(y = ..density..), bins = 20, color = "pink", fill = "red", alpha = 1) +
+    geom_vline(aes(xintercept = measures[1]), color = "blue", linetype = "dashed", lwd = 2) +
+    labs(
+      title = paste(" ", name),
+      subtitle = paste("Media:", round(measures[1], 2)),
+      x = "Valor", y = "Densidad"
+    ) +
+    theme_bw()
+}
+```
+
+```{r}
+#| echo: false
+#| aling: center
+#| caption: Medidas asimetría
+
+set.seed(222) # Para reproducibilidad
+# Definir el número de simulaciones
+n <- 1000
+
+# Simular una distribución exponencial con tasa 1 (asimétrica negativa)
+data_exponential <- rexp(n, rate = 1)
+
+# Simular una distribución gamma con forma 2 y tasa 2 (asimétrica positiva)
+data_beta <- rbeta(n, 10, 0.5)
+
+# Simular una distribución normal con media 0 y desviación estándar 1
+data_normal <- rnorm(n, mean = 0, sd = 1)
+
+# Dibujar histograma con líneas verticales para la media, mediana y moda
+sim <- plot_distribution(data_normal, "Simétrica")
+asim_izq <- plot_distribution(data_exponential, "Asim. positiva")
+asim_dcha <- plot_distribution(data_beta, "Asim. negativa")
+
+ggpubr::ggarrange(sim, asim_izq, asim_dcha, ncol = 3, nrow = 1)
+```
+
+
+
+## Asimetría
+
+**Es una medida de forma que indica el grado de simetría de la distribución de frecuencias de una variable respecto al un eje vertical** $x=\bar{X}$.
+
+
+Utilizamos el momento de orden 3 respecto a la media:
+
+$$m_3=\frac{\sum_{i=1}^k \left( x_i - \bar{x} \right)^3 n_i}{N}.$$
+
++ Si la distribución es asimétrica positiva, entonces  $m_3>0$.
+
++ Si la distribución es asimétrica negativa, entonces $m_3<0$.
+
++ Si la distribución es simétrica, entonces  $m_3=0$.
+
+
+El **`coeficiente de asimetría de Fisher`** se define como:
+
+$$g_1=\frac{m_3}{S^3_x}, $$
+
+siendo $m_3 = a_3 - 3a_2a_1 + 2a_1^3$  
+
++ Si la distribución es asimétrica positiva, $g_1>0$,
+
++ Si la distribución es asimétrica negativa, $g_1<0$.
+
++ Si la distribución es simétrica, $g_1=0$.
+
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Relación entre las medidas de tendencia central y la asimetría de la distribución {background-color="#017eae"}
+
+
+## {background-color="black"}
+
+![](img/3m_01.png){width="60%"}
+
+## {background-color="black"}
+
+![](img/3m_02.png){width="60%"}
+
+## {background-color="black"}
+
+![](img/3m_03.png){width="60%"}
+
+
+
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Curtosis {background-color="#017eae"}
+
+# {background-color="black"}
+
+```{r}
+#| echo: false
+set.seed(4)
+gdata <- data.frame(
+  Tipo = rep(c("Leptocúrtica", "Platicúrtica", "Normal"), each = 1000),
+  Variable = c(
+    rt(1000, 6),
+    runif(1000, 0, 1),
+    rnorm(1000, 0, 1)
+  )
+)
+ggplot(gdata, aes(Variable)) +
+  geom_histogram(fill = "red", bins = 12, col = "white") +
+  facet_wrap(~Tipo, scales = "free_x") +
+  theme_bw()
+```
+
+Es una medida de forma que indica el grado de apuntamiento de la distribución de frecuencias de una variable respecto a la distribución normal. Las medidas de curtosis estudian la altura de la gráfica en las colas. Pearson observó que las distribuciones con colas más altas (bajas) que la normal, también eran más altas (bajas) que ella en el centro.
+
+
+## Coeficiente de curtosis de Fisher
+$$g_2 = \frac{m_4}{s^4} $$
+
+
+::: {.callout-note}
+## Nota: característica de la normal
+
+$m_4= 3S^4 \Rightarrow \frac{m_4}{s_4} =3$  
+
+$m_4= a_4 - 4a_3a_1 + 6a_2a_1^2 - 3a_1$
+:::
+ 
++ Si la distribución es leptocúrtica, entonces $g_2>0$.
+
++ Si la distribución es platicúrtica, entonces $g_2<0$.  
+
++ Si la distribución es mesocúrtica, entonces $g_2=0$.  
+
+
+
+#  `r emo::ji("book")` `r emo::ji("teacher")` Box-wiskers plot {background-color="#017eae"}
+
+<!-- # {background-color="black"} -->
+
+<!-- :::: {.columns} -->
+
+<!-- ::: {.column width="50%"} -->
+
+<!-- ```{r} -->
+<!-- #| echo: false -->
+
+<!-- # Representa un boxplot  con la función geom_boxplot de ggplot2 con unos datos simulados de ingresos -->
+
+<!-- # Calculamos estadísticas descriptivas -->
+<!-- mean_data <- mean(data_income$income) -->
+<!-- median_data <- median(data_income$income) -->
+<!-- iqr_data <- IQR(data_income$income) -->
+<!-- q1_data <- quantile(data_income$income, 0.25) -->
+<!-- q3_data <- quantile(data_income$income, 0.75) -->
+
+<!-- # Creamos el boxplot y el histograma -->
+<!-- ggplot(data_income, aes(x = " ", y = income)) + -->
+<!--   geom_boxplot(width = 0.2, fill = "purple", alpha = 0.5, outlier.colour = "red") + -->
+<!--   stat_boxplot(geom = "errorbar", width = 0.15) + -->
+<!--   geom_vline(aes(xintercept = median_data), color = "black", linetype = "dashed", size = 1) + -->
+<!--   geom_jitter() + -->
+<!--   #  geom_dotplot(binaxis = 'y', stackdir = 'center', dotsize = 1, binwidth = 1, fill = "steelblue") + -->
+<!--   annotate("text", x = 1, y = mean_data, label = paste("Media:", round(mean_data, 2)), color = "red") + -->
+<!--   labs( -->
+<!--     title = "Boxplot de los la variable ingreso anual", -->
+<!--     y = "Valores", -->
+<!--     x = "" -->
+<!--   ) + -->
+<!--   theme_bw() -->
+<!-- ``` -->
+
+<!-- ::: -->
+
+<!-- ::: {.column width="50%"} -->
+
+<!-- ```{r} -->
+<!-- #| echo: false -->
+
+<!-- ggplot(data_income, aes(x = " ", y = income)) + -->
+<!--   geom_violin(width = 0.2, fill = "purple", alpha = 0.5) + -->
+<!--   # stat_violin(geom = "errorbar", -->
+<!--   #             width = 0.15) + -->
+<!--   geom_vline(aes(xintercept = median_data), color = "black", linetype = "dashed", size = 1) + -->
+<!--   #  geom_dotplot(binaxis = 'y', stackdir = 'center', dotsize = 1, binwidth = 1, fill = "steelblue") + -->
+<!--   annotate("text", x = 1, y = mean_data, label = paste("Media:", round(mean_data, 2)), color = "red") + -->
+<!--   labs( -->
+<!--     title = "Violin plot de la variable ingresos anuales", -->
+<!--     y = "Valores", -->
+<!--     x = "" -->
+<!--   ) + -->
+<!--   theme_bw() -->
+<!-- ``` -->
+<!-- ::: -->
+
+<!-- ::: -->
+
+## Box-wiskers plot
+
+Permiten determinar fácilmente y de forma visual la tendencia central, la variabilidad, la asimetría y los valores anómalos de la distribución de frecuencias. 
+
+Se componen de :
+
+1.	**Box (caja):** las líneas inferior y superior representan el primer y tercer cuartil, respectivamente. La línea interior representa la mediana.
+
+2.	**Whiskers (bigotes)**: la observación más grande (pequeña) que no se aleja más de 1,5  veces el recorrido intercuartílico desde el tercer (primer) cuartil se encuentra unida a la caja por el wisker derecho (izquierdo).
+
+3.	**Valores sospechosos de ser anómalos** (***o***): los que sobrepasan los extremos de los wiskers pero no están a más de 3 veces el recorrido intercuartílico desde el tercer (primer) cuartil. 
+
+4.	Valores anómalos  ***outliers***: están a a más de 3 veces el recorrido intercuartílico desde el tercer (primer) cuartil.
+
+
+#
+
+::: {#exm-1} 
+
+## Diagrama de Cajas y bigotes para los valores de Inditex `r emo::ji("worker")`
+
+:::
+
+
+```{r}
+#| echo: false
+
+# Representa un boxplot con la función geom_boxplot de ggplot2 con los datos prices_inditex
+
+boxplot <- ggplot(prices_inditex, 
+       aes(x = " ", y = adjusted)) +
+  geom_boxplot(fill = "yellow") +
+  stat_boxplot(geom = "errorbar", width = 0.3) +
+  geom_point(aes(y = mean(adjusted)), color = "red", size = 5) +
+  theme_bw()
+
+# representa un violin plot con la función geom_violin de ggplot2 con los datos prices_inditex
+violin <- ggplot(prices_inditex, 
+       aes(x = " ", y = adjusted)) +
+  geom_violin(fill = "yellow") +
+  geom_point(aes(y = mean(adjusted)), color = "red", size = 5) +
+  theme_bw()
+
+ggpubr::ggarrange(boxplot, violin, ncol = 2, nrow = 1)
+```
+
+
+#  ¿Y nosotros como lo vamos a hacer? `r emo::ji("book")` `r emo::ji("teacher")` {background-color="#392969"}
+
+## 🔹 0. Descriptivos para una variable
+
+```{r}
+psych::describe(prices_inditex$adjusted)
+```
+
+
+```{r}
+Hmisc::describe(prices_inditex$adjusted)
+```
+
+```{r}
+skimr::skim(prices_inditex$adjusted)
+```
+
+
+# Lo normal es que tengamos más de una variable y de distintos tipos {background-color="#392969"}
+
+
+## 🔹 1. Cargar paquetes y dataset
+
+```{r}
+# Instalar si no los tienes
+# install.packages(c("dplyr", "psych", "skimr", "ggplot2"))
+
+# Cargar librerías
+library(dplyr)
+library(psych)
+library(skimr)
+library(ggplot2)
+
+# Cargar dataset
+data("starwars")
+
+```
+
+🔹 2. Explorar el dataset: Vista general
+```{r}
+glimpse(starwars)
+```
+
+
+🔹 3. Descriptivos básicos: 5-number summary
+
+👉 Da un resumen rápido de todas las variables numéricas.
+
+```{r}
+summary(starwars)
+```
+
+
+🔹 4. Descriptivos con `psych::describe()`
+
+📋 **Incluye**: media, mediana, desviación estándar, mínimo, máximo, asimetría y curtosis.
+
+👉 Descriptivos para todo el dataset excepto para las variable tipo list que son films, starships y vehicles
+```{r}
+# Descriptivos para todo el dataset excepto para las variable tipo list que son films, starships y vehicles
+starwars_without_list <- starwars |>
+  select(-films, -starships, -vehicles)
+
+psych::describe(starwars_without_list)
+```
+
+
+👉 Solo variables numéricas
+```{r}
+describe(select(starwars, height, mass, birth_year))
+```
+
+
+🔹 5. Descriptivos con `skimr`
+
+📋 **Muestra:** conteos de valores faltantes, tipo de variable, estadísticas resumidas para numéricas y categóricas.
+
+```{r}
+skim(starwars)
+```
+
+🔹 6. Descriptivos por grupos (por especie o género)
+
+👉 Altura y masa promedio por especie
+```{r}
+starwars %>%
+  group_by(species) %>%
+  summarise(
+    n = n(),
+    media_altura = mean(height, na.rm = TRUE),
+    sd_altura = sd(height, na.rm = TRUE),
+    media_masa = mean(mass, na.rm = TRUE),
+    sd_masa = sd(mass, na.rm = TRUE)
+  ) %>%
+  arrange(desc(n))
+```
+
+
+🔹 7. Visualizaciones descriptivas
+
+👉 a) Histograma de altura
+```{r}
+ggplot(starwars, aes(x = height)) +
+  geom_histogram(bins = 15, fill = "skyblue", color = "black") +
+  labs(title = "Distribución de alturas en personajes de Star Wars",
+       x = "Altura (cm)", y = "Frecuencia") +
+  theme_minimal()
+```
+
+👉 b) Boxplot: masa por género
+```{r}
+ggplot(starwars, aes(x = gender, y = mass, fill = gender)) +
+  geom_boxplot() +
+  labs(title = "Masa corporal por género",
+       x = "Género", y = "Masa (kg)") +
+  theme_minimal()
+```
+
+
+👉 c) Gráfico de barras: conteo por especie
+```{r}
+ggplot(starwars, aes(x = fct_lump(species, 8))) +  # Agrupa especies raras
+  geom_bar(fill = "lightgreen") +
+  coord_flip() +
+  labs(title = "Distribución de especies en Star Wars",
+       x = "Especie", y = "Número de personajes") +
+  theme_minimal()
+```
+
+👉 d) Scatterplot: altura y masa
+```{r}
+ggplot(starwars, aes(x = height, y = mass, color = gender
+)) +
+  geom_point(size = 3, alpha = 0.7) +
+  labs(title = "Relación entre altura y masa",
+       x = "Altura (cm)", y = "Masa (kg)") +
+  theme_minimal()
+```
+
+
+# 🔹 Informes automáticos {background-color="#392969"}
+
+## Súper útil para análisis exploratorio de datos (EDA)
+
+```{r}
+library(summarytools)
+view(dfSummary(starwars_without_list)) #, method = "browser"
+```
+
+
+```{r}
+library(DataExplorer)
+create_report(starwars_without_list)
+```
+
+
+
+# 5. ¿Qué hemos aprendido? `r emo::ji("brain")` {background-color="black"}
+
+    + Población, muestra, observación, unidad estadística.
+    
+    + Variable estadística, variable cualitativa, variable cuantitativa.
+    
+    + Frecuencia absoluta, relativa, absoluta acumulada, relativa acumulada. 
+
+    + Histograma, diagrama de barras. 
+    
+    + Medidas de posición: media (**aritmética**, geométrica, ponderada, armónica), mediana, moda, percentiles, deciles, cuartiles, etc.
+    
+    + Medidas de dispersión: varianza, desviación típica, coeficiente de variación, rango, recorrido intercuartílico, etc.
+    
+    + Medidas de forma: asimetría, curtosis.
+    
+    + Boxplot.
+
+
+
+
+
+## Referencias

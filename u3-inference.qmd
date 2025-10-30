@@ -1,0 +1,1368 @@
+---
+title: "Fundamentos de Estadística"
+subtitle: "Máster en Data Science & Business Analytics (con R software)"
+author:   
+  - name: 👩‍🎓 Gema Fernández-Avilés Calderón
+    affiliation: 🏛 Universidad de Castilla-La Mancha
+    email: 📧 gema.faviles@uclm.es
+
+# date: "`r Sys.Date()`"
+bibliography: biblio.bib
+format:
+  revealjs:
+    theme: my_theme.scss
+    scrollable: true
+    toc-title: Index
+    toc: false
+    slide-number: c/t
+    #logo: img/logos_finan.png
+    fig-align: center
+    show-slide-number: all
+    transition: fade
+    background-transition: fade
+    height: 900
+    width: 1600
+    fontcolor: "#262d36"
+    highlight-style: ayu-mirage
+    multiplex: false
+    embed-resources: true
+    code-overflow: scroll
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+    out-width: "50%"
+code-link: true
+execute:
+  code-overflow: scroll
+  echo: true
+  freeze: auto
+  eval: true
+  fig-height: 6
+  warning: false
+  code-fold: true
+  comment: "#>"
+  code-line-numbers: true
+  code-copy: true
+---
+
+
+
+#  {#title-slide data-menu-title="bloque1" aria-label="dddd."}
+
+[🧪 Bloque 3:]{.custom-title-1} [Inferencia Estadística]{.custom-title-2} 
+
+[Decisiones basadas en evidencia]{.custom-author}
+
+
+```{r}
+#| echo: false
+library(kableExtra)
+library(tidyverse)
+```
+
+
+<!-- https://emods.es/Libro/_book/medidas-de-dispersi%C3%B3n.html -->
+
+<!-- https://www.lcano.com/b/iser/_book/ch-aeduni.html#an%C3%A1lisis-exploratorio-de-variables-cualitativas -->
+
+<!-- https://bookdown.org/aquintela/EBE/variables-discretas-y-continuas.html -->
+
+<!-- https://cdr-book.github.io/Funda-probab.html -->
+
+
+# Agenda
+
+(i) Objetivos de aprendizaje
+
+(ii) Bibliografía recomendada
+
+(iii) Resultados esperados
+
+(iv)  Conceptos clave
+
+(v)  ¿Qué hemos aprendido?
+
+
+
+# (i) Objetivos de aprendizaje `r emo::ji("hit")` {background-color="black"}
+
+- Establecer los fundamentos de la inferencia estadística.
+
+- Conocer los métodos disponibles para hacer inferencia: estimación y contrastación.
+
+
+
+
+# (ii)  Bibliografía recomendada
+
+
+![](img/book-fcdr.png){fig-align="center" width="15%"}
+
+`r emo::ji("book")` @fenandezaviles2024fcdr
+
+# (ii) Resultados esperados `r emo::ji("winner")` {background-color="#392969"}
+
+![](img/marco.jpg){width="50%" fig-align="center"}
+
+
+
+# (iii) Conceptos clave `r emo::ji("document")` {background-color="#AB5484"}
+
+- Conceptos básico de la inferencia estadística
+- Muestreo aleatorio simple
+    - Estadísticos muestrales y su distribución
+    - Propiedades de los estimadores
+- Métodos de estimación puntual
+- Intervalos de confianza
+- Contrastes de hipótesis
+- Inferencia no parámetrica
+
+
+# Conceptos básicos `r emo::ji("tada")` {background-color="#392969"}
+
+
+## 🕵️ Inferencia estadística: el arte de deducir lo invisible
+
+> Un detective que, observando unas pocas huellas (muestra), deduce cómo actuó el culpable (población).
+
+::: {.callout-warning}
+Proceso mediante el cual, a partir de la información contenida en un **subconjunto (muestra)** de una población, se obtienen **conclusiones científicas** sobre las **características poblacionales** de interés.
+:::
+
++ ¿Para qué sirve?
+
+<span style="color: red;"> 
+La inferencia estadística nos permite, **a partir de los datos muestrales**, **extrapolar resultados a la población** completa, controlando los **márgenes de error**.
+</span>
+
+
+## Componentes clave del proceso
+
++ **Teoría de muestreo**: analizar qué condiciones debe cumplir la muestra para que la información sea válida y extrapolable a toda la población.  
+  
+  > Ejemplo: elegir pistas al azar y no solo las más visibles.
+
++ Estadísticos muestrales: definir **funciones de las observaciones** que resuman la información relevante de la muestra.  
+  
+  > Ejemplo: medir la altura media o el peso típico del sospechoso.
+  
++ **Control del error**: establecer mecanismos que permitan extrapolar los resultados manteniendo controlados los **errores de muestreo**.  
+  
+  > Toda deducción conlleva incertidumbre: los errores deben ser medidos.
+
+## Componentes clave del proceso
+
+![](img/inf_ciclo_estadis.png){width="50%" fig-align="center"}
+
+
+
+## 🔎 Tipos de inferencia
+
++ **Inferencia paramétrica** → se asume que la distribución poblacional $ F(x) $ pertenece a una **familia paramétrica conocida**, como la **normal**.  
+  
+  > Asumir que el comportamiento del “sospechoso” sigue un patrón habitual.
+
++ **Inferencia no paramétrica** → la forma funcional de $ F(x) $ es **desconocida**, o se duda de la familia elegida.  
+  
+  > Cuando el culpable actúa de una manera inesperada y debemos basarnos solo en los datos observados.
+
+---
+
+## Formas de hacer inferencia
+
+1. **`Estimación`**  
+  No sabemos nada del parámetro objeto de interés y formulamos una propuesta en base a la información muestral.  
+  - **Puntual** → una única estimación del parámetro.  
+  - **Por intervalo** → un rango de valores con un nivel de confianza.  
+  
+  > El detective estima la altura del sospechoso con un valor medio o dentro de un rango probable.
+
+2. **`Contrastación (pruebas) de hipótesis`**  
+  Se formula una **conjetura** acerca del parámetro de interés, y la información muestral nos llevará a **aceptarla o rechazarla** siguiendo una **regla de decisión**. La conjetura no tiene por qué referirse únicamente al valor de un parámetro.  
+  
+  > La detective plantea una hipótesis (“el culpable mide más de 1.80 m”) y analiza si las pruebas la respaldan o la refutan.
+
+
+> 💬 La inferencia estadística es el trabajo del detective que, con unas pocas pruebas (muestra), reconstruye la escena completa (población) con rigor y control del error.
+
+
+# Muestreo aleatorio simple (m.a.s.)  {background-color="#392969"}
+
+## Extracción de bolas  
+
+```{r}
+#| echo: false
+#| eval: false
+# ------------------------------------------------------
+# Simulación: Extracción aleatoria de bolas (m.a.s.)
+# ------------------------------------------------------
+
+library(ggplot2)
+library(gganimate)
+library(dplyr)
+
+set.seed(123)
+
+# --- Población ---
+N <- 50
+n <- 10
+reps <- 15
+
+# Posiciones en una cuadrícula para dibujar las bolas
+poblacion <- data.frame(
+  id = 1:N,
+  x = rep(1:10, each = 5),
+  y = rep(1:5, times = 10)
+)
+
+# --- Generar muestras aleatorias ---
+muestras <- lapply(1:reps, function(i) {
+  seleccion <- sample(poblacion$id, n)
+  poblacion$seleccionada <- poblacion$id %in% seleccion
+  poblacion$rep <- i
+  poblacion
+}) %>% bind_rows()
+
+# --- Gráfico base ---
+g <- ggplot(muestras, aes(x, y)) +
+  geom_point(aes(color = seleccionada),
+             size = 8, shape = 21, fill = "white", stroke = 2) +
+  geom_text(aes(label = id), size = 3) +
+  scale_color_manual(values = c("FALSE" = "grey60", "TRUE" = "blue"),
+                     labels = c("No seleccionada", "Seleccionada"),
+                     name = "Estado") +
+  coord_fixed() +
+  labs(title = "Muestreo Aleatorio Simple (m.a.s.)",
+       subtitle = "Extracción aleatoria de n = {n} bolas de una población de N = {N}",
+       x = "", y = "",
+       caption = "Las bolas azules representan los elementos seleccionados en la muestra") +
+  theme_void(base_size = 14) +
+  theme(legend.position = "bottom")
+
+# --- Animación ---
+anim <- g + transition_states(rep, transition_length = 1, state_length = 1) +
+  ease_aes('sine-in-out')
+
+animate(anim, nframes = reps, fps = 3, width = 600, height = 400)
+anim_save("mas_bolas.gif", anim)
+```
+
+![](mas_bolas.gif){fig-align="center" width="70%"}
+
+## Planteamiento
+- Se estudia una **variable poblacional** $X$ con función de distribución desconocida $F(x)$.
+
+- Se obtiene una **muestra representativa** mediante un método **probabilístico**.
+
+- En la mayoría de los casos se asume **muestreo aleatorio simple (m.a.s)**:
+  - Cada elemento tiene **la misma probabilidad** de ser elegido.
+  - Los individuos se seleccionan **independientemente y con reemplazo**.
+  - La muestra es una realización de variables aleatorias **i.i.d.**
+
+::: {.callout-warning}  
+## Definición
+Dada una distribución poblacional $F(x)$, una m.a.s es una realización de un conjunto de $n$ v.a. independientes e idénticamente distribuidas $X=(X_1,...,X_n)$, denominadas **variables muestrales** y cuya **distribución conjunta** es de la forma:
+$$ F(X_1,...,X_n)=F_{X_1}(x_1)...F_{X_n}(x_n)=F(x_1)...F(x_n). $$
+:::
+
+
+## Muesreo aleatorio simple (m.a.s.)
+
+```{r}
+#| echo: false
+#| eval: false
+
+# ------------------------------------------------------
+# Simulación: Muestreo aleatorio simple (m.a.s.)
+# ------------------------------------------------------
+
+library(ggplot2)
+library(gganimate)
+library(dplyr)
+
+set.seed(123)
+
+# --- Población ---
+N <- 1000
+poblacion <- data.frame(
+  id = 1:N,
+  X = rchisq(N, df = 4)  # distribución no normal (población desconocida)
+)
+
+media_poblacional <- mean(poblacion$X)
+
+# --- Parámetros del muestreo ---
+n <- 30        # tamaño muestral
+reps <- 50     # número de muestras a animar
+
+# --- Generamos las muestras aleatorias ---
+muestras <- lapply(1:reps, function(i) {
+  muestra <- sample_n(poblacion, n)
+  muestra$rep <- i
+  muestra$media_muestral <- mean(muestra$X)
+  muestra
+}) %>% bind_rows()
+
+# --- Data frame con las medias muestrales ---
+medias <- muestras %>%
+  group_by(rep) %>%
+  summarise(media_muestral = mean(X))
+
+# --- Gráfico base ---
+g <- ggplot() +
+  geom_histogram(data = poblacion, aes(x = X),
+                 bins = 30, fill = "pink", color = "white") +
+  geom_vline(aes(xintercept = media_poblacional),
+             color = "red", linetype = "dashed", size = 1) +
+  geom_vline(data = medias, aes(xintercept = media_muestral, frame = rep),
+             color = "blue", linetype = "solid", size = 1) +
+  labs(title = "Muestreo aleatorio simple (m.a.s.)",
+       subtitle = "Media muestral distinta de tamaño n = 30",
+       x = "Variable X", y = "Frecuencia",
+       caption = "Línea roja = media poblacional | Línea azul = media muestral") +
+  theme_minimal(base_size = 14)
+
+# --- Animación con gganimate ---
+anim <- g + transition_states(rep, transition_length = 1, state_length = 1) +
+  ease_aes('sine-in-out')
+
+# --- Mostrar animación ---
+animate(anim, nframes = reps, fps = 5, width = 700, height = 500)
+
+anim_save("mas_hist.gif", anim)
+```
+
+![](mas_hist.gif){fig-align="center" width="70%"}
+
+
+
+## Distribución empírica de la muestra
+
+::: {.callout-warning}  
+## Definición
+$$\hat{\mathbb{F}}_n (x)= \frac{1}{n} \sum_{i=1}^n \mathbb{I}_{(-\infty ,x]}(X_i)$$
+donde $\mathbb{I}_{(-\infty ,x]}(X_i)$ es la función indicadora que vale 1 si $X_i \leq x$ y 0 en caso contrario. Representa la **distribución observada** en la muestra.
+:::
+
+
+### Teorema de Glivenko–Cantelli 
+
+Dada una m.a.s. $(X_1,..., X_n)$:
+$$\lim_{n \to \infty} E\left[ (\hat{\mathbb{F}}_n(x)-F(x))^2 \right] = 0 $$
+
+➡️ A medida que **aumenta el tamaño muestral**, la **distribución empírica** se aproxima a la **poblacional**.
+
+
+## Ilustración del Teorema de Glivenko–Cantelli
+
+![](glivenko_cantelli_lento.gif){fig-align="center" width="70%"}
+
+
+
+## Estadístico y su distribución en el muestreo
+
+::: {.callout-warning}  
+## Definición
+Sea una población caracterizada por una distribución poblacional $F(x, \theta)$,  
+de una familia paramétrica con parámetro desconocido $\theta \in \Theta$.
+
+Dada una m.a.s $X = (X_1, \ldots, X_n)$, un **estimador** de $\theta$ es un estadístico muestral:
+$$ \hat{\theta} = T(X_1, \ldots, X_n) \in \Theta $$
+:::
+
+$T(X_1,...,X_n)$, es una función real de la variables muestrales $X_1, X_2, ..., Xn$.
+Es una v.a., por lo que tiene una distribución de probabilidad, llamada **distribución de probabilidad en el muestreo**.
+
+**Estadísticos** más relevantes: 
+
++ Media muestral: $\bar X = \frac{X_1 + \cdots + X_n}{n}$, con $E[\bar X]=E[X], \quad Var(\bar X)=\frac{Var(X)}{n}$
+
++ Varianza muestral: $S^2 = \frac{\sum (X_i - \bar X)^2}{n}$, con $E[S^2] = \frac{n-1}{n}Var[X]$.
+
++ Cuasivarianza muestral: $S_c^2 = \frac{n}{n-1}S^2$, con $S_c^2 = \frac{n}{n-1} S^2, \quad E[S_c^2]=Var[X]$.
+
+
+💻 En **R**, `var()` y `sd()` calculan **cuasivarianza** y **cuasidesviación típica**.
+
+
+
+# Estimación  {background-color="#392969"}
+
+
+## 👩‍🔧 Propiedades de los estimadores
+
+### 1. Suficiencia: 
+
+::: {.callout-warning}  
+## Definición
+Un estimador es **suficiente** si recoge toda la información que la muestra contiene sobre el parámetro.
+:::
+
+- Su valor resume **toda la información estadística relevante**.  
+- Conocido el estimador, la distribución de las variables muestrales **no depende del parámetro**.  
+
+::: {.callout-warning}  
+## Teorema de Fisher–Neyman:
+$T(X)$ es suficiente para $\theta$ si la función de densidad conjunta puede factorizarse como:
+$$   f(X_1,\dots,X_n|\theta) = G(T(X);\theta)\,H(X)$$
+:::
+donde $G$ depende de $T(X)$ y $\theta$, y $H$ no depende de $\theta$.
+
+
+## 👩‍🔧 Propiedades de los estimadores
+### 2. Insesgadez
+
+::: {.callout-warning}  
+## Definición
+Un estimador es **insesgado** si su valor esperado coincide con el parámetro que estima.
+$$ E[\hat{\theta}] = \theta $$
+:::
+
+
+
+- Si $E[\hat{\theta}] \neq \theta$, el **sesgo** es $b(\hat{\theta}) = E[\hat{\theta}] - \theta$.  
+
+- Si el sesgo tiende a cero cuando $n \to \infty$, se dice que el estimador es **asintóticamente insesgado**.
+
+
+## 👩‍🔧 Propiedades de los estimadores
+
+### 3. Eficiencia
+
+::: {.callout-warning}  
+## Definición
+Un estimador es **eficiente** si tiene la **mínima varianza posible**. Su varianza alcanza la **Cota de Cramér–Rao (CCR):**
+  $$   Var(\hat{\theta}) \geq \frac{1}{I(\theta)}$$
+  donde $I(\theta) $ es la información de Fisher.  
+:::
+
+- Entre dos estimadores insesgados, será más eficiente el que tenga **menor varianza**.  
+- Si la varianza tiende a la CCR cuando $n \to \infty$, el estimador es **asintóticamente eficiente**.
+
+
+### 4. Error cuadrático medio (ECM)
+
+::: {.callout-warning}  
+## Definición
+$$ ECM(\hat{\theta}) = E[(\hat{\theta}-\theta)^2] = Var(\hat{\theta}) + b(\hat{\theta})^2 $$
+:::
+
+- Permite comparar estimadores **sesgados e insesgados**.  
+- Se prefiere el estimador con **menor ECM**.  
+- Mide el compromiso entre **sesgo** y **variabilidad**.
+
+
+## 👩‍🔧 Propiedades de los estimadores
+
+### 5. Consistencia
+
+::: {.callout-warning}  
+## Definición
+
+Un estimador es **consistente** si converge al valor real del parámetro cuando aumenta el tamaño muestral.
+$$ \lim_{n\to\infty} Var(\hat{\theta}_n) = 0, \quad \text{y} \quad \lim_{n\to\infty} b(\hat{\theta}_n) = 0 $$
+:::
+
+
+
+# Estimación puntual 🎯 {background-color="#AB5484"}
+
+
+# Métodos de Estimación {background-color="#392969"}
+
+
+## 1. Mínimos cuadrados
+
+El **error cuadrático medio (ECM)** mide la calidad de un estimador:
+
+$$ ECM_\theta(\hat{\theta}) = E_\theta[(\hat{\theta} - \theta)^2] $$
+que proporciona un valor medio del error que se comente al aproximare el verdadero valor de $\theta$ por $\hat {\theta}$
+
+El **estimador de mínimos cuadrados** es aquel que minimiza este error:
+
+$$ \hat{\theta}_{MC} = \underset{\hat{\theta}}{\text{min}} \ E_\theta[(\hat{\theta}-\theta)^2] $$ 
+El ECM puede expresarse como:
+
+$$ ECM_\theta(\hat{\theta}) = Var_\theta(\hat{\theta}) + [E_\theta(\hat{\theta}) - \theta]^2 $$
+
+donde:
+- $Var_\theta(\hat{\theta})$: mide la **precisión** del estimador.
+- $b_\theta(\hat{\theta}) = E_\theta(\hat{\theta}) - \theta$: es el **sesgo**.
+
+
+Bajo el criterio de mínimos cuadrados:
+
+1. Seleccionar estimadores **insesgados**: $E(\hat{\theta}) = \theta $
+2. De entre ellos, elegir el de **varianza mínima**: $Var(\hat{\theta}_{MC}) = \min Var(\hat{\theta})$
+
+
+## 2. Máxima verosimilitud
+
+Sea la función de densidad conjunta de la muestra:
+$$ f(x_1, \ldots, x_n; \theta) = f(x_1; \theta) \cdots f(x_n; \theta) = L(\theta; x_1, \ldots, x_n) $$
+
+$L(\theta)$ mide la **verosimilitud** de los distintos valores de $\theta$ dados los datos observados.
+
+El **estimador máximo verosímil (MV)** se define como:
+$$\hat{\theta}_{MV} = \underset{\theta}{\text{max}} \ L(\theta; x_1, \ldots, x_n)$$
+🧩 Pasos:
+
+1. Escribir la **función de verosimilitud** $ L(\theta) $.  
+2. Tomar el **logaritmo**: $ \ln L(\theta) $.  
+3. Derivar respecto a $ \theta $ e igualar a cero y **resolver**:
+   $$ \frac{\partial \ln L(\theta)}{\partial \theta}  = 0 $$
+4. Verificar que se obtiene un **máximo**.
+
+
+
++ 🧩 Propiedades:
+
+- Suele ser **insesgado o asintóticamente insesgado**.  
+- Tiene **mínima varianza asintótica** (es eficiente).  
+- Es **consistente**, converge al valor real al aumentar $n $.  
+- En distribuciones normales, coincide con el estimador de mínimos cuadrados.
+
+
+## 3. Método de los momentos
+
+Basado en igualar los momentos muestrales $a_1, a_2, ..., m_1, m_2,...$ con los momentos poblacionales, $\alpha_1, \alpha_2, ..., \mu_1, \mu_2,... $:
+
+$$ m_k = E[X^k] \quad \approx \quad \frac{1}{n} \sum_{i=1}^n X_i^k $$
+
+Si el parámetro puede expresarse como una función de los momentos, se estima mediante los momentos muestrales.
+
++ 🧩 Planteamiento: 
+
+Expresar el parámetro en función de los momentos poblacionales (esperanza, varianza, etc.) y utilizar como estimador la misma función pero de los momentos muestrales (media muestral, varianza muestral, etc.).
+
+
+
+## 🧮 Comparación de métodos {background-color="#AB5484"}
+
+| Método | Idea básica | Ventajas | Limitaciones |
+|--------|--------------|-----------|---------------|
+| **Mínimos cuadrados** | Minimizar el ECM | Simple e intuitivo | Requiere insesgadez previa |
+| **Máxima verosimilitud** | Maximizar la probabilidad de la muestra | Muy general y eficiente | Puede requerir cálculos complejos |
+| **Momentos** | Igualar momentos teóricos y muestrales | Fácil de aplicar | Menor precisión y difícil evaluar propiedades |
+
+---
+
+## 💻 En R {.smaller background-color="black"}
+
+El paquete `fitdistrplus` permite obtener estimadores por distintos métodos:
+
+
+```{r}
+#| echo: true
+#| eval: false
+library(fitdistrplus)
+
+# Ejemplo con datos simulados de una distribución normal
+set.seed(123)
+datos <- rnorm(100, mean = 10, sd = 2)
+
+fitdist(datos, "norm", method = "mle")  # Máxima verosimilitud
+fitdist(datos, "norm", method = "mme")  # Método de los momentos
+```
+
+
+## 💻 En R {.smaller background-color="black"}
+
+> Comportamiento de los estimadores con $n$ creciente.
+Distribución exponencial: tiempo que tardan los estudiantes en llegar a clase
+
+```{r}
+#| echo: false
+
+
+# ------------------------------------------------------ 
+# Comportamiento de los estimadores con n creciente
+# Caso: tiempo que tardan los estudiantes en llegar a clase
+# ------------------------------------------------------
+
+library(fitdistrplus)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(patchwork)
+
+set.seed(123)
+
+# Parámetros reales de la población
+tiempo_medio_real <- 15  # minutos
+lambda_real <- 1 / tiempo_medio_real  # parámetro de la exponencial
+
+# Tamaños muestrales
+n_vals <- c(5, 10, 30, 100, 500)
+repeticiones <- 300
+
+# --- Simulación de estimadores ---
+df_est <- lapply(n_vals, function(n) {
+  estimaciones <- replicate(repeticiones, {
+    datos <- rexp(n, rate = lambda_real)
+    fit_mle <- fitdist(datos, "exp", method = "mle")
+    fit_mme <- fitdist(datos, "exp", method = "mme")
+    c(
+      mle_media = 1 / fit_mle$estimate["rate"],
+      mme_media = 1 / fit_mme$estimate["rate"]
+    )
+  })
+  df <- as.data.frame(t(estimaciones))
+  df$n <- n
+  df
+}) %>% bind_rows()
+
+# --- Formato largo ---
+df_long <- df_est %>%
+  pivot_longer(cols = -n,
+               names_to = c("metodo", "parametro"),
+               names_sep = "_",
+               values_to = "valor") %>%
+  mutate(
+    metodo = ifelse(metodo == "mle", "Máxima verosimilitud", "Momentos"),
+    n = factor(n)
+  )
+
+# --- Calcular valores medios por n y método ---
+resumen <- df_long %>%
+  group_by(n, metodo) %>%
+  summarise(valor_medio = mean(valor), .groups = "drop")
+
+# --- Gráfico con valores medios añadidos ---
+g_media <- ggplot(df_long, aes(x = n, y = valor, fill = metodo)) +
+  geom_boxplot(alpha = 0.6, outlier.alpha = 0.3) +
+  geom_hline(yintercept = tiempo_medio_real, color = "black",
+             linetype = "dashed", size = 1) +
+  geom_text(data = resumen, aes(x = n, y = valor_medio, 
+                                label = round(valor_medio, 1)),
+            position = position_dodge(width = 0.75), vjust = -0.5, size = 4) +
+  labs(
+    title = "Estimación del tiempo medio de llegada (μ = 15 min)",
+    subtitle = "Distribución exponencial: mayor variabilidad para muestras pequeñas",
+    x = "Tamaño muestral (n)",
+    y = "Tiempo medio estimado (minutos)",
+    fill = "Método de estimación"
+  ) +
+  theme_minimal(base_size = 14)
+
+# Mostrar gráfico
+g_media
+
+```
+
+
+
+
+
+
+# Eatimación por intervalos 🎯 {background-color="#AB5484"}
+
+## 🧠 Intervalos de confianza 
+
+> ESTIMACIÓN PUNTUAL
++ Muy fácil! Incluya los valores de la muestra en el estimador elegido y
+obtenga la estimación.
++ PERO... Dispone de solo una muestra. La bondad de su estimación depende de lo bueno
+que sea el estimador (**propiedades**) y del tamaño de la muestra (*n*).
+
+### Variabilidad de los estimadores
+
+Dado que todo estimador es una **variable aleatoria**, su valor concreto, la "estimación" del parámetro $\hat\theta$, depende de la muestra. Esta variación muestral ocasiona **incertidumbre** sobre la estimación.
+
+Una forma de incluir esta variabilidad consiste en sustituir la estimación puntual por un **intervalo de valores** en el que se tenga un cierto nivel de confianza $(1 - \alpha)$ de que contenga al verdadero valor del parámetro.
+
+---
+
+## Definición de Intervalo de Confianza
+
+::: {.callout-warning}
+## Definición
+En vez de estimar el parámetro por un único valor, se proporciona un intervalo que contendrá el verdadero valore del parámetro con un determinado nivel de confianza. 
+Se utiliza un estimador puntual y su distribución muestral para construir un intervalo que contenga, con probabilidad $(1-\alpha)$, el verdadero valor $\theta$:
+
+$$ IC_{(1-\alpha)}=[LIC , LSC] \quad \text{tal que} \quad P \left( LIC \leq \theta \leq LSC \right) = (1-\alpha), $$
+
+donde los límites inferior (LIC) y superior (LSC), denominados **valores críticos**, dependen de la desviación típica del estimador y de constantes asociadas a su distribución y al nivel de confianza $(1-\alpha)$.
+:::
+
++ No se habla de "probabilidad de que el parámetro esté dentro del intervalo", sino de **confianza en que el intervalo contenga el valor del parámetro**.
+
+
+
+## Ilustración de un intervalo de confianza como área
+
+```{r}
+#| echo: false
+
+# ------------------------------------------------------
+# Ilustración de un intervalo de confianza como área
+# ------------------------------------------------------
+
+library(ggplot2)
+
+# Parámetros de la población
+mu <- 50        # media
+sigma <- 10     # desviación estándar
+alpha <- 0.05   # nivel de significancia
+
+# Valores críticos para el intervalo de confianza (1-alpha)
+z <- qnorm(1 - alpha/2)
+LIC <- mu - z * sigma
+LSC <- mu + z * sigma
+
+# Crear secuencia de valores para la curva normal
+x <- seq(mu - 4*sigma, mu + 4*sigma, length.out = 1000)
+y <- dnorm(x, mean = mu, sd = sigma)
+df <- data.frame(x = x, y = y)
+
+# Área del intervalo de confianza
+df$area <- ifelse(x >= LIC & x <= LSC, y, NA)
+
+# Gráfico corregido
+ggplot(df, aes(x = x, y = y)) +
+  geom_line(color = "blue", size = 1) +
+  geom_ribbon(aes(ymin = 0, ymax = area), fill = "skyblue", alpha = 0.5) +
+  geom_vline(xintercept = c(LIC, LSC), linetype = "dashed", color = "red", size = 1) +
+  geom_vline(xintercept = mu, linetype = "dotted", color = "black", size = 1) +
+  annotate("text", x = mu, y = max(y)*0.9, label = "mu", vjust = -1) +
+  annotate("text", x = LIC, y = max(y)*0.5, label = "LIC", vjust = -0.5, color = "red") +
+  annotate("text", x = LSC, y = max(y)*0.5, label = "LSC", vjust = -0.5, color = "red") +
+  labs(title = paste0("Intervalo de confianza ", (1-alpha)*100, "% alrededor de la media"),
+       x = "Valores", y = "Densidad") +
+  theme_minimal(base_size = 14)
+
+```
+
+
+
+## Intervalos de confianza 
+
+El paquete `Rlab` permite obtener los **valores críticos** de distribuciones usuales mediante cuantiles:
+
+```{r}
+# Ejemplos de cuantiles
+qbinom(0.975, size = 10, prob = 0.5)   # binomial
+qnorm(0.975, mean = 0, sd = 1)         # normal
+qt(0.975, df = 9)                      # t-student
+qf(0.95, df1 = 5, df2 = 10)            # F
+qchisq(0.95, df = 10)                  # chi-cuadrado
+```
+
+
+## Intervalos de confianza
+
+```{r}
+#| echo: false
+
+# ------------------------------------------------------
+# 100 intervalos de confianza al 95%
+# 95 contienen la media verdadera, 5 no (3 por debajo, 2 por encima)
+# ------------------------------------------------------
+
+library(ggplot2)
+set.seed(123)
+
+# Parámetros poblacionales
+mu <- 50
+sigma <- 10
+n <- 30
+alpha <- 0.05
+z <- qnorm(1 - alpha/2)
+
+# Simulamos 100 intervalos
+n_intervals <- 100
+
+# Generamos muestras y estimamos ICs
+ic_data <- replicate(n_intervals, {
+  x <- rnorm(n, mean = mu, sd = sigma)
+  m <- mean(x)
+  se <- sigma / sqrt(n)
+  LIC <- m - z * se
+  LSC <- m + z * se
+  c(media = m, LIC = LIC, LSC = LSC)
+}) |> t() |> as.data.frame()
+
+# Inicialmente marcamos todos como "dentro"
+ic_data$contiene <- TRUE
+
+# Seleccionamos 3 intervalos que queden por debajo (sin incluir la media)
+idx_bajo <- sample(1:n_intervals, 3)
+ic_data$LIC[idx_bajo] <- ic_data$LSC[idx_bajo] - 0.1  # forzamos que no lleguen a mu
+ic_data$LSC[idx_bajo] <- mu - 0.1
+ic_data$contiene[idx_bajo] <- FALSE
+
+# Seleccionamos 2 intervalos por encima (sin incluir la media)
+idx_alto <- sample(setdiff(1:n_intervals, idx_bajo), 2)
+ic_data$LIC[idx_alto] <- mu + 0.1
+ic_data$contiene[idx_alto] <- FALSE
+
+# Añadimos un identificador para el gráfico
+ic_data$id <- 1:n_intervals
+
+# Gráfico
+ggplot(ic_data, aes(x = id, y = media, color = contiene)) +
+  geom_errorbar(aes(ymin = LIC, ymax = LSC), width = 0.4, size = 1) +
+  geom_point(size = 1.5) +
+  geom_hline(yintercept = mu, linetype = "dashed", color = "black", size = 1) +
+  scale_color_manual(values = c("FALSE" = "red", "TRUE" = "blue"),
+                     labels = c("No contiene μ", "Contiene μ"),
+                     name = "Intervalo") +
+  labs(title = "100 Intervalos de Confianza al 95%",
+       subtitle = "95 contienen el valor verdadero de la media (μ = 50), 5 no",
+       x = "Número de muestra",
+       y = "Intervalo de confianza para la media") +
+  theme_minimal(base_size = 14)
+
+```
+
+
+## Intervalos de confianza
+
+```{r}
+#| eval: false
+#| echo: false
+
+# ------------------------------------------------------
+# Animación didáctica: Intervalos de confianza y tamaño muestral
+# ------------------------------------------------------
+
+library(ggplot2)
+library(gganimate)
+library(dplyr)
+library(scales)
+
+set.seed(123)
+
+# --- Parámetros poblacionales ---
+mu <- 50
+sigma <- 10
+alpha <- 0.05
+n_vals <- seq(5, 100, by = 5)
+
+# --- Simulación de intervalos ---
+ic_data <- lapply(n_vals, function(n) {
+  x <- rnorm(n, mean = mu, sd = sigma)
+  m <- mean(x)
+  se <- sigma / sqrt(n)
+  error <- qnorm(1 - alpha/2) * se
+  data.frame(
+    n = n,
+    media = m,
+    LIC = m - error,
+    LSC = m + error,
+    ancho = 2 * error,
+    contiene = (mu >= m - error & mu <= m + error)
+  )
+}) %>% bind_rows()
+
+# --- Gráfico animado ---
+p <- ggplot(ic_data, aes(x = n, y = media)) +
+  # Intervalos de confianza
+  geom_errorbar(aes(ymin = LIC, ymax = LSC, color = contiene),
+                width = 1, size = 1.3, alpha = 0.8) +
+  geom_point(aes(color = contiene), size = 3) +
+  geom_line(aes(y = mu), color = "black", linetype = "dashed", size = 1) +
+  
+  # Escala de colores para los IC que sí/no contienen a mu
+  scale_color_manual(values = c("TRUE" = "steelblue", "FALSE" = "tomato"),
+                     labels = c("Contiene μ", "No contiene μ"),
+                     name = "IC respecto a μ") +
+  
+  # Etiquetas dinámicas
+  geom_text(aes(y = LIC - 2,
+                label = paste0("Ancho IC = ", round(ancho, 2))),
+            size = 4, color = "gray25") +
+  
+  labs(
+    title = "Intervalos de confianza del 95% para la media poblacional",
+    subtitle = "Evolución según el tamaño muestral: n = {closest_state}",
+    x = "Tamaño muestral (n)",
+    y = "Media estimada",
+    caption = "Línea negra discontinua = media poblacional verdadera (μ = 50)"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "bottom") +
+  
+  transition_states(
+    n,
+    transition_length = 1.5,
+    state_length = 1
+  ) +
+  ease_aes("sine-in-out")
+
+# --- Renderizar animación ---
+animate(p, nframes = length(n_vals) * 8, fps = 8, width = 700, height = 450)
+
+anim_save("intervalos-confianza.gif", p)
+```
+
+
+![](intervalos-confianza.gif){fig-align="center" width="70%"}
+
+
+
+# Contrastación  {background-color="#392969"}
+
+## 🎥 Conjeturas con fundamento: Pear Harbor (2000)
+
+<div style="text-align:center;">
+<iframe src="https://player.vimeo.com/video/263666672?h=share=copy&fl=cl&fe=ci" 
+        width="800" height="600" 
+        frameborder="0" 
+        allow="autoplay; fullscreen; picture-in-picture" 
+        allowfullscreen>
+</iframe>
+</div>
+
+<!-- [Pear Harbor](https://vimeo.com/263666672?share=copy&fl=cl&fe=ci) -->
+
+## Conceptos básicos 
+
+- A veces no interesa **estimar** un parámetro, sino **decidir** si los datos son congruentes con un valor concreto del parámetro.  
+
+> ¿Atacarán los japones Pear Harbor?
+
+- Se plantea una **hipótesis nula**: $ H_0: \theta = \theta_0 $
+
+- Se contrasta si es **verosímil** el valor observado del estimador bajo esta hipótesis.
+
+### ¿Qué es una Hipótesis?
+::: {.callout-warning}  
+## Definición
+*   Una **hipótesis** es una conjetura acerca de algo.
+:::
+
+## Hipótesis Paramétricas y No Paramétricas
+
++   **Paramétrica:** Si la hipótesis se hace únicamente sobre un parámetro.
+
+>Ejemplo: Sea $N(\mu; \sigma)$. La hipótesis $\mu=3$ es una hipótesis paramétrica.
+
++   **No Paramétrica:** En otro caso.
+
+>Ejemplo: Sea una población con media 5. La hipótesis "la población es Poisson" es una hipótesis no paramétrica.
+
+
+## Hipótesis Simple y Compuesta
+
+Una población está gobernada por una distribución de probabilidad $f(x;\theta)$ [1].
+
++ **Hipótesis Simple:** Deja perfectamente especificada la distribución de probabilidad.
+
+>Ejemplo: Sea una distribución $N(2, \sigma)$. La hipótesis $$\sigma=4$$ es simple.
+
++ **Hipótesis Compuesta:** No deja perfectamente especificada la distribución de probabilidad.
+
+> Ejemplo: La hipótesis $$\sigma>4$$ es una hipótesis compuesta.
+
+
+> *Nota:* Si no se conociese $\mu$ o si la distribución no fuese normal, la hipótesis $$\sigma=4$$ sería compuesta.
+
+
+  
+# Hipótesis Nula, Alternativa y Errores {background-color="#392969"}
+
+## Conceptos básicos
+
++ Hipótesis `Nula`: $\mathbf{H_0}$, aquella que se desea contrastar.
++ Hipótesis `alternativa`: $\mathbf{H_1}$
+
+## Tipos de Error
+
+Cuando tomamos una decisión acerca del rechazo o no de la hipótesis nula, podemos cometer dos tipos de error:
+  
+1.  **Error de Tipo I (El más grave):** $\alpha$ o `nivel de significación`.
+ $$P[\text{Rechazar } H_0 | H_0 \text{ cierta}] = \alpha$$
+
+2.  **Error de Tipo II:** $\mathbf{\beta}$.
+$$P[\text{No rechazar } H_0 | H_0 \text{ falsa}] = \beta$$
+
+3. Potencia del Contraste: $\mathbf{1 - \beta}$, 
+$$P[\text{Rechazar } H_0 | H_0 \text{ falsa}] = 1-\beta $$
+
+*   **Objetivo:** Controlar la probabilidad del error más grave (Tipo I) fijando $\alpha$ en un valor muy pequeño y buscar la regla de decisión que minimice $\beta$ (o maximice $1-\beta$). Esto es necesario porque a medida que decrece $\alpha$ crece $\beta$, y viceversa.
+
+
+  
+# Contrastes de Significación {background-color="#392969"}
+
+
+## Contraste de Significación
+
+🧩 Pasos del procedimiento general
+  
+1.  Establezca tanto la **hipótesis nula ($\mathbf{H_0}$)** como la **alternativa ($\mathbf{H_1}$)**.
+
+2.  Fije el **nivel de significación ($\mathbf{\alpha}$)** (probabilidad de rechazar $H_0$ siendo cierta).
+
+3.  Seleccione un **buen estimador** del parámetro objeto de contraste.
+
+4.  **Decisión (Regla de Rechazo):** Rechace la nula si la probabilidad de obtener un valor del estimador igual o más distante de $H_0$ que el valor observado es $\alpha$ o menor que $\alpha$.
+
+5.  Calcule la **función de potencia** del contraste.
+
+---
+
+
+## ⚖️ El Proceso de Contraste y la Sala de Vistas  
+  
+  | Elemento Estadístico | Analogía Legal (Ilustración Externa) | Definición y Rol (Según Fuentes) |
+  | :---: | :---: | :---: |
+  | **Hipótesis Nula ($\mathbf{H_0}$)** | **Presunción de Inocencia** 🧍‍♂️ | La hipótesis que deseamos contrastar. Se mantiene a menos que haya evidencia abrumadora en contra. |
+  | **Hipótesis Alternativa ($\mathbf{H_1}$)** | **Culpabilidad** 🚨 | La hipótesis que se contrasta frente a la Nula. El fiscal busca evidencia para apoyarla. |
+  | **Evidencia de la Muestra** | **Pruebas Presentadas en la Corte** | Se selecciona un buen estimador para evaluar la Nula. |
+  
+
+## Los Tipos de Error y sus Consecuencias
+  
+  En el contraste de hipótesis, podemos cometer dos tipos de error.
+
+#### 1. Error de Tipo I ($\mathbf{\alpha}$) 🛑
+
+*   **Definición:** Rechazamos $H_0$ (Inocencia) y es cierta.
+*   **Consecuencia Legal:** **Condenar a un inocente.** 😭
+*   **Importancia:** Este es el **error más grave**. El nivel de significación ($\alpha$) es la probabilidad de cometer este error. El objetivo es **controlar la probabilidad de este error** fijando $\alpha$ en un valor muy pequeño.
+
+$$
+  P[\text{Condenar} | \text{Inocente}] = \alpha
+$$
+  
+#### 2. Error de Tipo II ($\mathbf{\beta}$) ⚠️
+  
+  *   **Definición:** No rechazamos $H_0$ (Inocencia) y es falsa.
+*   **Consecuencia Legal:** **Absolver a un culpable.** 😭
+*   **Importancia:** La probabilidad de este error es $\beta$. Se busca minimizar $\beta$ (o maximizar la potencia $1-\beta$) una vez que $\alpha$ ha sido fijado.
+
+#### 🎯 Objetivo del Sistema
+
+Al igual que en un juicio, el objetivo estadístico es controlar la probabilidad del error más grave (Tipo I).
+
+*   En la ley: Es mejor que 10 culpables queden libres a que un inocente sea condenado.
+*   En estadística: Se fija un $\alpha$ pequeño (ej. 5% o 1%) para que la probabilidad de rechazar una hipótesis nula cierta sea baja.
+
+
+## Contraste de hipótesis: H0 (inocente) vs H1 (culpable)
+
+```{r}
+#| echo: false
+
+library(ggplot2)
+library(dplyr)
+
+# --- Parámetros ---
+mu0 <- 0
+mu1 <- 2
+sigma <- 1
+alpha <- 0.05
+
+critico <- qnorm(1 - alpha, mean = mu0, sd = sigma)
+x <- seq(-4, 6, length.out = 1000)
+
+df <- data.frame(
+  x = x,
+  f_H0 = dnorm(x, mean = mu0, sd = sigma),
+  f_H1 = dnorm(x, mean = mu1, sd = sigma)
+)
+
+# Crear áreas con claves simples para fill
+alpha_area <- df %>%
+  filter(x >= critico) %>%
+  mutate(region_id = "alpha",
+         region_label = "Error Tipo I (α): Rechazar H₀ siendo cierta")
+
+beta_area <- df %>%
+  filter(x <= critico) %>%
+  mutate(region_id = "beta",
+         region_label = "Error Tipo II (β): No rechazar H₀ siendo falsa")
+
+# Máximo de la densidad para posicionar etiquetas
+ymax <- max(df$f_H0, df$f_H1)
+
+ggplot(df, aes(x = x)) +
+  geom_line(aes(y = f_H0, color = "H0"), linewidth = 1.2) +
+  geom_line(aes(y = f_H1, color = "H1"), linewidth = 1.2, linetype = "dashed") +
+  geom_area(data = alpha_area, aes(y = f_H0, fill = region_id), alpha = 0.45) +
+  geom_area(data = beta_area, aes(y = f_H1, fill = region_id), alpha = 0.45) +
+  geom_vline(xintercept = critico, linetype = "dotted", size = 1) +
+  annotate("text", x = critico + 0.15, y = ymax * 0.6, label = "Zona de\nrechazo", angle = 90, vjust = 0.5, size = 4) +
+  scale_color_manual(
+    name = "Hipótesis",
+    values = c(H0 = "steelblue", H1 = "tomato"),
+    labels = c(H0 = expression(H[0]~": inocente"), H1 = expression(H[1]~": culpable"))
+  ) +
+  scale_fill_manual(
+    name = "Tipo de error",
+    values = c(alpha = "steelblue", beta = "tomato"),
+    labels = c(alpha = "Error Tipo I (α): Rechazar H₀ siendo cierta",
+               beta  = "Error Tipo II (β): No rechazar H₀ siendo falsa")
+  ) +
+  labs(
+    title = "Errores de Tipo I y Tipo II en un contraste de hipótesis",
+    x = "Estadístico del contraste",
+    y = "Densidad de probabilidad"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "bottom")
+```
+
+
+
+
+
+## El concepto de p-valor
+
+- Suponiendo cierta $H_0$, se obtiene la **probabilidad** de observar un valor del estimador más “distante” que el obtenido: el **p-valor**.  
+- Si el $p-$valor es **pequeño**, hay **evidencia empírica en contra de $H_0$**.  
+- Si no lo es, **no hay evidencia suficiente para rechazarla**.
+
+### Tipos de p-valor
+
+- **Bilateral (dos colas):** se consideran ambas direcciones (mayor o menor).  
+- **Unilateral (una cola):** solo una dirección (izquierda o derecha).
+
+$$  p = P(\text{observar algo tan extremo o más, bajo } H_0)$$
+
+
+### Interpretación práctica
+
+- Si $p < 0,05$: evidencia significativa contra $H_0$.  
+- El $p-$valor también se interpreta como la **probabilidad de error tipo I** si se rechaza $H_0$.
+
+---
+
+### Neyman–Pearson
+
+- Incorporan una **hipótesis alternativa** $H_1$.  
+- Se comparan las **verosimilitudes** bajo $H_0$ y $H_1$.  
+- Se fija un **nivel de significación** $\alpha$ (probabilidad de error tipo I).
+
+
+### En la práctica
+
+- Calcular el **p-valor** suele ser más simple que implementar todo el esquema Neyman–Pearson.  
+- Por ello, los contrastes de significación de Fisher son los más usados en análisis prácticos.
+
+
+# Inferencia paramétrica sobre poblaciones normales {background-color="#392969"}
+## Inferencia paramétrica sobre poblaciones normales 
+
+- Por el **Teorema Central del Límite**, las poblaciones normales son el caso base.  
+- Sus propiedades facilitan intervalos de confianza y contrastes de hipótesis.
+
+
+### Estimación de la varianza poblacional
+
+- Si $X_i \sim N(\mu, \sigma^2)$:
+
+$$ {n S^2 \over \sigma^2} = {(n-1) S_c^2 \over \sigma^2} \sim \chi^2_{n-1} $$
+
+- Intervalo de confianza al nivel $(1-\alpha)$:
+
+$$ IC_{(1-\alpha)} = 
+\left [ 
+{n s^2 \over \chi^2_{n-1,\alpha /2}} , 
+{n s^2 \over \chi^2_{n-1, 1-\alpha /2}}  
+\right ] $$
+
+
+
+
+
+
+
+## Contraste sobre la varianza
+
+- Hipótesis: $H_0: \sigma^2 = \sigma_0^2$
+- Estadístico:
+
+$$ \chi^2 = {n s^2 \over \sigma_0^2} $$
+
+- p-valor obtenido de una distribución $\chi^2_{n-1}$.
+
+---
+
+### Estimación de la media (σ conocida)
+
+- Si $\sigma$ es conocida:
+
+$$
+\bar X \sim N \left( \mu , {\sigma \over \sqrt{n}} \right)
+$$
+
+- Intervalo de confianza:
+
+$$
+IC_{(1-\alpha)} =
+\left[
+\bar x - z_{\alpha/2} {\sigma \over \sqrt n},
+\bar x + z_{\alpha/2} {\sigma \over \sqrt n}
+\right]
+$$
+
+---
+
+### Estimación de la media ( σ desconocida)
+
+- Si $\sigma$ es desconocida:
+
+$$
+{\bar X - \mu \over {S_c / \sqrt n}} \sim t_{n-1}
+$$
+
+- Intervalo de confianza:
+
+$$
+IC_{(1-\alpha)} = 
+\left[
+\bar x - t_{n-1,\alpha/2} {s_c \over \sqrt n},
+\bar x + t_{n-1,\alpha/2} {s_c \over \sqrt n}
+\right]
+$$
+
+---
+
+### Comparación de dos poblaciones normales
+
+#### Varianzas
+
+$$
+{S_{cY}^2 / \sigma_Y^2 \over S_{cX}^2 / \sigma_X^2} \sim F_{m-1,n-1}
+$$
+
+- Intervalos y contrastes se basan en la distribución $F$.
+
+---
+
+#### Medias (varianzas iguales)
+
+$$
+{(\bar X - \bar Y)-(\mu_X - \mu_Y) \over 
+\sqrt{{(n-1)S_{cX}^2+(m-1)S_{cY}^2 \over n+m-2}} 
+\sqrt{{1\over n} + {1 \over m}}} \sim t_{n+m-2}
+$$
+
+- Se usa la distribución *t* de Student.  
+- Intervalos y contrastes análogos al caso de una única media.
+
+
+
+
+## Inferencia sobre poblaciones normales con **R**  {.smaller background-color="black"}
+
+Los datos sobre calidad del aire en la ciudad de Nueva York (`airquality`) incluyen la variable `Wind`, que recoge, en mph, la velocidad del viento entre el día 1 de mayo y el 30 de septiembre de 1973. Los datos de dicha variable se dividen en dos variables $X=\text{Velocidad del viento hasta el 15 de julio}$ e $Y=\text{Velocidad del viento desde el 16 de julio}$. Asumiendo que las distribuciones poblacionales son normales, se propone:
+
+a) Obtener una estimación de la velocidad media y de la desviación típica de ambas variables, usando el método de máxima verosimilitud.
+
+```{r 150015ej01}
+library("Rlab")
+library("fitdistrplus")
+x <- airquality$Wind[1:76]
+y <- airquality$Wind[77:153] # Se particiona la muestra en los dos períodos
+mle_x <- fitdist(x, distr = "norm", method = "mle")
+mle_y <- fitdist(y, distr = "norm", method = "mle")
+mle_x
+mle_y
+```
+
+El resultado muestra las estimaciones de la media y la desviación típica de la velocidad del viento (junto al "error estándar" o desviación típica de los estimadores respectivos) para las dos variables anteriormente creadas.
+
+La orden `plot(mle_x)` permite visualizar la congruencia entre la muestra y la distribución probabilística basada en las estimaciones realizadas; por ejemplo, optando por el primer período, se obtiene la Fig. \@ref(fig:150015mle), que representa el histograma de los valores muestrales junto a la distribución teórica construida con las estimaciones.
+
+```{r 150015mle2, echo=TRUE, eval=FALSE}
+plot(mle_x)
+```
+
+
+b) Construir un intervalo de confianza para la velocidad media del viento hasta el 15 de julio, con un nivel de confianza del 95%.
+
+```{r 150015ej02}
+library("DescTools")
+MeanCI(x, conf.level = 0.95)
+```
+
+c) Calcular un intervalo de confianza para la desviación típica de la velocidad del viento desde el 16 de julio, con un nivel de confianza del 90%.
+
+```{r 150015ej03}
+sqrt(VarCI(y, conf.level = 0.9))
+```
+
+d) ¿Se puede considerar que las varianzas poblacionales en ambos períodos son iguales, con un nivel de significación del 1%?
+
+```{r  150015ej04}
+var.test(x, y, conf.level = 0.99, alternative = "two.sided")
+```
+
+El estadístico *F* de Snedecor de contraste arroja un valor de 1,4062, con un $p-$valor de 0,1406. Como este $p-$valor no es pequeño (es superior al nivel de significación prefijado), no hay suficiente evidencia empírica como para rechazar la hipótesis nula de igualdad de varianzas.
+
+e) Teniendo en cuenta los resultados del apartado anterior, ¿se puede afirmar que la velocidad media del viento en el primer período es mayor que la del segundo, con un nivel de significación del 1%?
+
+```{r  150015ej05}
+t.test(x, y, conf.level = 0.99, alternative = "greater", var.equal = TRUE)
+```
+
+Un *p*--valor tan bajo (0,008, inferior al nivel de significación prefijado) indica que existe suficiente evidencia empírica como para rechazar la hipótesis nula de igualdad de medias; en otros términos, la evidencia empírica no es suficiente para rechazar, con un nivel de confianza del 99%, que la velocidad media del viento en el primer período es superior a la del segundo.
+
+
+
+# Inferencia no paramétrica {background-color="#392969"}
+
+## Inferencia no paramétrica 
+- Hasta ahora se ha supuesto que la distribución muestral del estimador era conocida (paramétrica).  
+- Sin embargo, hay casos donde **no se conoce la distribución de los datos**.  
+- En tales situaciones se recurre a la **inferencia estadística no paramétrica**.
+
+
+### Objetivo principal
+
+- Decidir si una muestra **proviene de una distribución normal**.  
+- Este supuesto es **básico** para muchas técnicas estadísticas paramétricas.
+
+
+### Test de Shapiro–Wilk
+
+- Contrasta la hipótesis:
+
+$$
+H_0: \text{los datos provienen de una distribución normal.}
+$$
+
+- Si el **p-valor** es **pequeño**, se **rechaza la normalidad**.
+- En **R** se usa la función `shapiro.test()`.
+
+
+### Test de Kolmogorov–Smirnov
+
+- Diseñado originalmente para comparar **dos distribuciones muestrales**.
+- Puede usarse para contrastar una muestra frente a una distribución teórica (p. ej., normal).
+- En **R**, se utiliza `ks.test()`.
+
+---
+
+## Ejemplo en R 💻 {.smaller background-color="black"}
+
+Utilizando los datos `airquality` (de la base de R):
+
+```{r}
+shapiro.test(airquality$Temp)
+shapiro.test(airquality$Wind)
+```
+
+
+
+
+
+
+# (v) ¿Qué hemos aprendido? `r emo::ji("brain")` {background-color="black"}
+
++ La inferencia estadística permite estimar la distribución poblacional de una variable a partir de la información suministrada por una muestra. Se abordan los métodos de estimación puntual de los principales parámetros poblacionales y la construcción de intervalos de confianza para ellos, así se implementan y resuelven una serie de contrastes de significación sobre diversas hipótesis.
+
++ Para el caso de poblaciones normales, se desarrollan las expresiones operativas de los métodos anteriores. 
+
++ Igualmente, en el ámbito de la inferencia no paramétrica, se presenta un contraste de normalidad que permite decidir cuándo el supuesto de normalidad es adecuado o no.
+
+
+    
+
+
+## Referencias

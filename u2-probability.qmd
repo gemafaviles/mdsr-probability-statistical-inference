@@ -1,0 +1,1451 @@
+---
+title: "Fundamentos de Estadística"
+subtitle: "Máster en Data Science & Business Analytics (con R software)"
+author:   
+  - name: 👩‍🎓 Gema Fernández-Avilés Calderón
+    affiliation: 🏛 Universidad de Castilla-La Mancha
+    email: 📧 gema.faviles@uclm.es
+
+# date: "`r Sys.Date()`"
+bibliography: biblio.bib
+format:
+  revealjs:
+    theme: my_theme.scss
+    scrollable: true
+    toc-title: Index
+    toc: false
+    slide-number: c/t
+    logo: img/logo_master.png
+    fig-align: center
+    show-slide-number: all
+    transition: fade
+    background-transition: fade
+    height: 900
+    width: 1600
+    fontcolor: "#262d36"
+    highlight-style: ayu-mirage
+    multiplex: false
+    embed-resources: true
+    code-overflow: scroll
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+    out-width: "50%"
+code-link: true
+execute:
+  code-overflow: scroll
+  echo: true
+  freeze: auto
+  eval: true
+  fig-height: 6
+  warning: false
+  code-fold: true
+  comment: "#>"
+  code-line-numbers: true
+  code-copy: true
+---
+
+
+
+#  {#title-slide data-menu-title="bloque1" aria-label="dddd."}
+
+<!-- background-image="img/r-giralda2.png" -->
+
+[🎲 Bloque 2:]{.custom-title-1} [Modelo Probabilístico]{.custom-title-2} 
+<!-- [Gema Fernández-Avilés Calderón<br> Universidad de Castilla-La Mancha]{.custom-author} -->
+[El Arte de Cuantificar la Incertidumbre]{.custom-author}
+
+
+
+```{r}
+#| echo: false
+library(kableExtra)
+library(tidyverse)
+```
+
+
+<!-- https://emods.es/Libro/_book/medidas-de-dispersi%C3%B3n.html -->
+
+<!-- https://www.lcano.com/b/iser/_book/ch-aeduni.html#an%C3%A1lisis-exploratorio-de-variables-cualitativas -->
+
+<!-- https://bookdown.org/aquintela/EBE/variables-discretas-y-continuas.html -->
+
+<!-- https://cdr-book.github.io/Funda-probab.html -->
+
+
+# Agenda
+
+(i) Objetivos de aprendizaje
+
+(ii) Bibliografía recomendada
+
+(iii) Resultados esperados
+
+(iv)  Conceptos clave
+
+(v)  ¿Qué hemos aprendido?
+
+
+
+# (i) Objetivos de aprendizaje `r emo::ji("hit")` {background-color="black"}
+
+- Conocer la teoría de la probabilidad y saber calcular probabilidades.
+
+- Definir y manejar el concepto de variable aleatoria y su función de distribución en todo tipo de variables.
+
+
+# (ii)  Bibliografía recomendada
+
+
+![](img/book-fcdr.png){fig-align="center" width="15%"}
+
+`r emo::ji("book")` @fenandezaviles2024fcdr
+
+# (ii) Resultados esperados 🏆 {background-color="#392969"}
+
+![](img/marco.jpg){width="50%" fig-align="center"}
+
+
+
+# (iii) Conceptos clave `r emo::ji("document")` {background-color="#AB5484"}
+
+- Conceptos básicos de la teoría de la probabilidad.
+
+- Variable aleatoria
+
+- Función de distribución 
+
+- Modelos de distribución de probabilidad discretos y continuos.
+
+
+# Conceptos básicos de probabilidad {background-color="#392969"}
+
+## ¿Cara o cruz?
+![](coin-flip.gif){fig-align="center" width="70%"}
+
+## Introducción a la probabilidad 
+
+La **incertidumbre** es inevitable en la mayoría de los fenómenos naturales y sociales.  
+Incluso si repetimos un experimento bajo idénticas condiciones, el resultado puede variar.
+
+> Gran parte del avance científico busca **reducir o controlar la incertidumbre**,  
+> y construir **modelos** que expliquen y anticipen los resultados observados.
+
+El producto de la incertidumbre son las **decisiones bajo riesgo**: cada elección implica una posibilidad de error o pérdida.
+
+**Objetivo:**  
+- Evaluar el grado de incertidumbre.  
+- **Medir y minimizar los riesgos** asociados a decisiones o predicciones.
+
+::: {.callout-note}
+### Medir la incertidumbre
+Para poder gestionarla, debemos **cuantificar su magnitud** → esto es el papel de la **probabilidad**.
+:::
+
+
+## Ejemplo intuitivo: lanzamiento de una moneda
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(ggplot2)
+library(dplyr)
+
+# Simular lanzamientos de una moneda
+set.seed(123)
+n <- 100
+resultados <- sample(c("Cara", "Cruz"), size = n, replace = TRUE, prob = c(0.5, 0.5))
+df <- as.data.frame(table(resultados))
+
+ggplot(df, aes(x = resultados, y = Freq, fill = resultados)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = Freq), vjust = -0.5, size = 5) +
+  labs(
+    title = "Frecuencia observada en 100 lanzamientos",
+    x = "Resultado",
+    y = "Frecuencia"
+  ) +
+  scale_fill_manual(values = c("Cara" = "#4C72B0", "Cruz" = "#DD8452")) +
+  theme_minimal(base_size = 14)
+```
+
+
+::: {.callout-note}
+## 🤔 Reflexión:
+
+Aunque cada lanzamiento es impredecible, al repetir el experimento muchas veces observamos regularidades.
+
+La probabilidad nos permite modelar esas regularidades. 
+:::
+
+
+## Teoría de la probabilidad 
+::: {.callout-warning}  
+## Definición
+Ente encargado de **proporcionar reglas de comportamiento** que ayudan a la estimación del riesgo y a la toma de decisiones.
+:::
+
+El concepto de probabilidad apareció en la antigüedad, asociado a los juegos de azar, y se ha ido refinando y formalizando a lo largo de la historia. 
+
+
+### 🎥 La túnica sagrada: "Los soldados romanos jugaban a los dados bajo la cruz"
+
+<div style="text-align:center;">
+  <iframe 
+    src="https://player.vimeo.com/video/263675933?badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479" 
+    width="640" 
+    height="360" 
+    frameborder="0" 
+    allow="autoplay; fullscreen; picture-in-picture" 
+    allowfullscreen
+    style="border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.3);">
+  </iframe>
+</div>
+
+<small>Fuente: La túnica sagrada (1953).</small>
+
+
+## Fenómenos aleatorios. Definiciones
+
+El desarrollo del concepto de probabilidad, entendido como `medida de la incertidumbre sobre la ocurrencia de un evento`, precisa de algunos requisitos previos que permitan una aplicación operativa.
+
++ **Experimento:** `Acción u observación de la realidad que puede repetirse en idénticas condiciones, dando resultados identificables.`
+
+
+  + **Determinista**: dadas las condiciones, se conoce qué resultado se producirá. 
+  
+  > Llueve y no tengo paraguas → me mojo.
+
+  + **Aleatorio o estocástico**: si dadas las condiciones, no se puede saber cuál de los posibles resultados ocurrirá, el experimento se denomina **aleatorio** o **estocástico**. 
+  
+  > Lanzo una moneda al aire → no sé si saldrá cara o cruz.
+
+Así pues, solo se puede hablar de **probabilidad** sobre **experimentos aleatorios**.
+
+
+## Concepciones de la probabilidad
+
+- **Concepción clásica/de Laplace (1812)/ a priori**: 
+\begin{equation}
+P(S_i)=\frac {\text{casos favorables a la ocurrencia de } S_i}{\text{casos posibles}}=\frac{n_i}{n}=f_i.
+\end{equation}
+
+
+- **Concepción frecuentista**: 
+\begin{equation}
+P(S_i)=\underset {n \to \infty}{lim} \frac {n_i}{n}. 
+\end{equation} 
+
+
+## Lanzamiento de una moneda
+
+![](moneda_frecuencia_relativa.gif){fig-align="center" width="90%"}
+
+```{r}
+#| echo: false
+#| eval: false
+# ------------------------------------------------------
+# Animación: Lanzamientos de moneda con gganimate
+# Muestra cómo la frecuencia relativa converge a la probabilidad teórica (0.5)
+# ------------------------------------------------------
+
+library(ggplot2)
+library(gganimate)
+library(dplyr)
+
+set.seed(123)
+
+# --- Parámetros ---
+n <- 1000      # número de lanzamientos
+p <- 0.5       # probabilidad teórica de "cara"
+
+# --- Simulación de lanzamientos ---
+resultados <- rbinom(n, size = 1, prob = p)
+frecuencia_acumulada <- cumsum(resultados) / (1:n)
+
+df <- data.frame(
+  Lanzamiento = 1:n,
+  Frecuencia_Cara = frecuencia_acumulada
+)
+
+# --- Gráfico base ---
+p <- ggplot(df, aes(x = Lanzamiento, y = Frecuencia_Cara)) +
+  geom_line(color = "steelblue", linewidth = 1.2) +
+  geom_hline(yintercept = p, color = "red", linetype = "dashed", linewidth = 1) +
+  geom_point(aes(alpha = 0.4), color = "darkblue", size = 1) +
+  annotate("text", x = n * 0.8, y = p + 0.03,
+           label = "Probabilidad teórica = 0.5", color = "red", size = 5) +
+  labs(
+    title = "Lanzamiento de una moneda justa",
+    subtitle = "Evolución de la frecuencia relativa de 'cara' — Lanzamientos: {frame_along}",
+    x = "Número de lanzamientos",
+    y = "Frecuencia relativa de 'cara'"
+  ) +
+  theme_minimal(base_size = 14) +
+  ylim(0, 1)
+
+# --- Animación ---
+anim <- p +
+  transition_reveal(along = Lanzamiento) +
+  ease_aes("linear")
+
+# --- Renderizar animación ---
+animate(anim, nframes = 150, fps = 20, width = 700, height = 450)
+
+# --- (Opcional) Guardar GIF ---
+# anim_save("moneda_frecuencia_relativa.gif", anim)
+
+```
+
+
+
+```{r}
+#| eval: false
+#| echo: false
+
+# app.R
+library(shiny)
+library(ggplot2)
+
+ui <- fluidPage(
+  titlePanel("Probabilidad de lanzar una moneda"),
+  
+  sidebarLayout(
+    sidebarPanel(
+      sliderInput("n_lanzamientos", 
+                  "Número de lanzamientos de la moneda:", 
+                  min = 1, 
+                  max = 1000, 
+                  value = 1000, 
+                  step = 1),
+      actionButton("lanzar", "Lanzar moneda"),
+      hr(),
+      helpText("Simula lanzamientos de una moneda justa y compara la distribución empírica con la teórica (0.5).")
+    ),
+    
+    mainPanel(
+      plotOutput("plot_moneda"),
+      tableOutput("tabla_prob")
+    )
+  )
+)
+
+server <- function(input, output) {
+  
+  resultados <- eventReactive(input$lanzar, {
+    sample(c("Cara", "Cruz"), input$n_lanzamientos, replace = TRUE)
+  })
+  
+  output$plot_moneda <- renderPlot({
+    req(resultados())
+    datos <- as.data.frame(table(resultados()))
+    colnames(datos) <- c("Resultado", "Frecuencia")
+    datos$Probabilidad <- datos$Frecuencia / sum(datos$Frecuencia)
+    
+    ggplot(datos, aes(x = Resultado, y = Probabilidad, fill = Resultado)) +
+      geom_col(width = 0.6) +
+      geom_hline(yintercept = 0.5, linetype = "dashed", color = "red", size = 1) +
+      scale_y_continuous(limits = c(0, 1)) +
+      labs(title = paste("Distribución empírica tras", input$n_lanzamientos, "lanzamientos"),
+           subtitle = "La línea roja indica la probabilidad teórica (0.5)",
+           x = "Resultado",
+           y = "Probabilidad observada") +
+      theme_minimal() +
+      theme(legend.position = "none")
+  })
+  
+  output$tabla_prob <- renderTable({
+    req(resultados())
+    datos <- as.data.frame(table(resultados()))
+    colnames(datos) <- c("Resultado", "Frecuencia")
+    datos$Probabilidad <- round(datos$Frecuencia / sum(datos$Frecuencia), 3)
+    datos
+  })
+}
+
+shinyApp(ui, server)
+
+```
+
+<!-- [La 2 Probabilidades](https://vimeo.com/297455037?fl=pl&fe=vl) -->
+
+
+# 🎥 Vídeo introductorio: "La 2 - Probabilidades"
+
+<div style="text-align:center;">
+  <iframe 
+    src="https://player.vimeo.com/video/297455037?h=pl&title=0&byline=0&portrait=0" 
+    width="640" 
+    height="360" 
+    frameborder="0" 
+    allow="autoplay; fullscreen; picture-in-picture" 
+    allowfullscreen
+    style="border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.3);">
+  </iframe>
+</div>
+
+<small>Fuente: RTVE / La 2 — Documental sobre Probabilidades.</small>
+
+
+
+
+
+## Modelo matemáticos de una familia de sucesos
+
+![](dado-imagen-animada-0063.gif){fig-align="center" width="30%"}
+
+::: {.callout-warning}
+## Fenómeno: 🎲 lanzamiento de un dado: E=[\{1\} ,\{2\},\{3\},\{4\},\{5\},\{6\}]
+
++ Espacio muestral: E 
++ Comportamiento elemental o resultado: 1, 2, 3, 4, 5, 6
++ Suceso: conjunto de comportamientos elementales (o resultados). Por ejemplo, obtener un número par, impar, mayor que 4, etc.
++ Operaciones con sucesos: Unión, intersección, complemento.
+:::
+
+
+Dado un experimento aleatorio ($E$) y el conjunto de posibles resultados, denominados genéricamente **sucesos** ($\Omega$), se define **probabilidad** como una medida del grado de creencia en la ocurrencia de cada posible suceso, $S \in \Omega$. 
+
+
+## Axiomática de Kolmogorov
+
+$P$ es una medida de probabilidad que se define sobre una familia de posibles sucesos $\Omega$ si cumple:
+
+  1. $P(S)\geq 0 , \forall S \in \Omega$.
+  2. $P(\Omega)=1$.
+  3. Dada una sucesión numerable de sucesos $\left\{ S_i \right\}$ **disjuntos** dos a dos, es decir $S_i \cap S_j = \emptyset\ \forall i,j$ (donde $\emptyset$ es el suceso imposible), la probabilidad del suceso unión es la suma de sus probabilidades: 
+$P \left( \underset {i}{\cup} S_i \right) = \underset{i}{\sum} P(S_i)$.
+
+
+
+## Teoremas del cálculo de probabilidades
+
+Algunas consecuencias que se derivan de la axiomática de Kolmogorov de forma inmediata son:
+
+- Teorema 1: $P(\bar S)=1-P(S)$.
+- Teorema 2: $P(\emptyset)=0$.
+- Teorema 3: $P(S_1 \cup S_2)=P(S_1)+P(S_2)-P(S_1 \cap S_2)$.
+- Teorema 4: $S_1 \subseteq S_2$, entonces $P(S_1) \leq P(S_2)$.
+- Teorema 5: $0 \leq P(S) \leq 1$.
+
+
+
+
+
+## Probabilidad condicionada, independencia y teoremas fundamentales
+
+<span style="color: red;"> 
+**¿Cómo influye la ocurrencia de un suceso sobre la probabilidad de que ocurran otros?**
+</span>
+
+
+Dado un suceso $A$ con $P(A)>0$, la probabilidad de que ocurra otro, $B$, condicionado a que ha ocurrido $A$, $P(B/A)$, se calcula como:
+\begin{equation}
+P(B/A)= \frac {P(B \cap A)}{P(A)},
+\end{equation}
+
+- **Independencia de sucesos**: $P(A/B)=P(A) \Rightarrow P(A \cap B)=P(A)P(B)$.
+
+- **Teorema de la probabilidad total**: dado un conjunto de sucesos $\left \{  A_i \right\}$ disjuntos, la probabilidad de cualquier suceso $B$ compatible con los $A_i$ es:
+\begin{equation}
+P(B)= \underset {i}{\sum} P(B/A_i)P(A_i).
+\end{equation}
+
+
+- **Teorema de Bayes**: obtiene la probabilidad **a posteriori**. Conocemos un suceso $B$, la probabilidad de cada elemento de la partición condicionada a que ha ocurrido $B$ es:
+\begin{equation}
+P(A_i/B)={P(A_i\cap B) \over P(B)} = {P(B/A_i)P(A_i) \over \underset {j}{\sum} P(B/A_j)P(A_j)}.
+ \end{equation}
+ 
+::: {.callout-note}
+## Importancia del Teorema de Bayes
+
++ **Estadística bayesiana**. 
++ **Inteligencia artificial**: Naive Bayes.
+:::
+
+
+# Variable aleatoria y su distribución de probabilidad 🎲 {background-color="#392969"}
+
+
+## Variable aleatoria 
+
+Tirar dos monedas simultáneamente.
+
+![](img/dos_monedas.png){width="50%" fig-align="center"}
+
+ 
+Una <span style="background-color: yellow;"> **limitación** </span> operativa de la probabilidad, es que hace referencia a **sucesos** y operaciones entre conjuntos, lo que dificulta su tratamiento. 
+
+
+## Variable aleatoria 
+
+Sería más cómodo trabajar con números reales que con sucesos.
+Por ello, introducimos el concepto de **`variable aleatoria`** (v.a.), que es una función que asigna un valor numérico a cada suceso de un experimento aleatorio.
+
+
+![](img/prob_va.png){width="50%" fig-align="center"}
+
+## Función de distribución 
+
+Dada una v.a. $X$, su **función de distribución** asigna a cada número real $x$ la probabilidad de que la variable tome un valor menor o igual que $x$,
+
+\begin{equation}
+F_X (x) = P(X \leq x).
+\end{equation}
+
+
+
+## Variable aleatoria discreta
+
+::: {.callout-warning}  
+## Definición
+Solo puede tomar un conjunto finito (o infinito  numerable) de valores con probabilidad positiva. 
+:::
+
+A ese conjunto de valores y sus probabilidades $\left\{ x_i  ;  P(X=x_i) \right\}$ se le denomina **`función de cuantía`**.
+
+```{r}
+#| echo: false
+
+# Parámetros de la distribución binomial
+n <- 10   # número de ensayos
+p <- 0.4  # probabilidad de éxito
+x <- 0:n
+y <- pbinom(x, size = n, prob = p)
+df_binom <- data.frame(x, y)
+
+# Graficar la función de distribución acumulada
+ggplot(df_binom, aes(x = x, y = y)) +
+  geom_step(direction = "hv", color = "darkorange", size = 1) +
+  geom_point(size = 2, color = "red") +
+  geom_hline(yintercept = c(0, 1), linetype = "dashed", color = "gray50") +
+  labs(title = "Función de distribución. Caso discreto",
+       x = "Número de éxitos (x)",
+       y = "F(x) = P(X ≤ x)") +
+  theme_minimal()
+
+```
+
+
+## Variable aleatoria continua
+::: {.callout-warning}  
+## Definición
+Su función de distribución es continua y existe su primera derivada y es continua. Como consecuencia, la probabilidad en un valor concreto siempre será cero, $P(X=x_i)=0$, por lo que solo habrá probabilidades positivas sobre intervalos. 
+:::
+
+Se denomina **función de densidad** a la derivada de la función de distribución: 
+
+\begin{equation}
+f(x)=F^{\prime}(x)=\frac{dF(x)}{dx}.
+\end{equation}
+
+
+
+```{r}
+#| echo: false
+
+# Datos para la CDF de una Normal estándar
+x <- seq(-4, 4, by = 0.01)
+y <- pnorm(x, mean = 0, sd = 1)
+df_norm <- data.frame(x, y)
+
+# Graficar la función de distribución
+ggplot(df_norm, aes(x = x, y = y)) +
+  geom_line(color = "steelblue", size = 3) +
+  geom_hline(yintercept = c(0, 1), linetype = "dashed", color = "gray50") +
+  labs(title = "Función de distribución. Caso continuo",
+       x = "x",
+       y = "F(x) = P(X ≤ x)") +
+  theme_minimal()
+```
+
+
+# Modelos de distribución de probabilidad 🎲 {background-color="#392969"}
+
+# Modelos discretos 📊 {background-color="#AB5484"} 
+---
+
+
+## Distribución binomial, B(*n*, *p*) 
+<!-- {.smaller} -->
+
+La v.a. $X$ expresa el número de `éxitos` en *n* ensayos de un fenómeno bernoullano con *independencia*.
+
+**Función de cuantía:**
+\begin{equation}
+P(X=x)=\binom{n}{x}p^xq^{n-x} \equiv \frac {n!}{x!(n-x)!} p^xq^{n-x}.
+\end{equation}
+
++ $X$ = número de éxitos en $n$ ensayos
++ $p$ =probabilidad de éxito
++ $q$=1-p=probabilidad de fracaso
++ $x=0,1,...,n$
++ $n$= número de ensayos
+
+::: {.callout-note}
+## Propiedades de la distribución binomial
+
++ $E(X)=\mu=np$
++ $Var(X)=\sigma^2=npq$
+:::
+
++ *n*=1, B(1, *p*), se denomina **distribución de Bernoulli, B(*p*)**.
+
+
+## Distribución binomial, B(*n*, *p*) 
+
+```{r binomial}
+#| echo: false
+
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+# Parámetros
+n <- 10
+ps <- c(0.2, 0.5, 0.7)
+x <- 0:n
+
+# --- PMF para todos los valores de p ---
+df_pmf <- expand.grid(x = x, p = ps) %>%
+  mutate(y = dbinom(x, size = n, prob = p))
+
+g_pmf <- ggplot(df_pmf, aes(x = x, y = y)) +
+  geom_segment(aes(xend = x, yend = 0), color = "red", size = 1.2) +
+  geom_point(color = "darkred", size = 2) +
+  facet_wrap(~p, nrow = 1) +
+  labs(
+    title = "Función de cuantía",
+    x = "x",
+    y = "P(X = x)"
+  ) +
+  theme_minimal()
+
+# --- CDF para todos los valores de p ---
+df_cdf <- expand.grid(x = x, p = ps) %>%
+  mutate(y = pbinom(x, size = n, prob = p))
+
+g_cdf <- ggplot(df_cdf, aes(x = x, y = y)) +
+  geom_step(direction = "hv", color = "blue", size = 1.2) +
+  geom_point(color = "navy", size = 2) +
+  facet_wrap(~p, nrow = 1) +
+  labs(
+    title = "Función de distribución acumulada (CDF)",
+    x = "x",
+    y = "F(X ≤ x)"
+  ) +
+  theme_minimal()
+
+# --- Mostrar ambos gráficos uno debajo del otro ---
+library(patchwork)
+g_pmf / g_cdf
+```
+
+
+<!-- ![](binomial_full_anim.gif) -->
+
+
+
+```{r binomial-interactiva }
+#| eval: false
+#| echo: false
+
+# Instalar si no tienes
+paquetes <- c("shiny", "ggplot2")
+lapply(paquetes, function(p) if (!require(p, character.only = TRUE)) install.packages(p))
+
+ui <- fluidPage(
+  titlePanel("Distribución Binomial Interactiva"),
+  
+  sidebarLayout(
+    sidebarPanel(
+      sliderInput("n", "Número de ensayos (n):", min = 1, max = 50, value = 10),
+      sliderInput("p", "Probabilidad de éxito (p):", min = 0, max = 1, value = 0.5, step = 0.01)
+    ),
+    
+    mainPanel(
+      plotOutput("pmfPlot"),
+      plotOutput("cdfPlot")
+    )
+  )
+)
+
+server <- function(input, output) {
+  output$pmfPlot <- renderPlot({
+    x <- 0:input$n
+    y <- dbinom(x, size = input$n, prob = input$p)
+    df <- data.frame(x, y)
+    
+    ggplot(df, aes(x = x, y = y)) +
+      geom_segment(aes(xend = x, yend = 0), color = "red", size = 1.2) +
+      geom_point(color = "darkred", size = 2) +
+      labs(title = "Función de cuantía",
+           x = "x", y = "P(X = x)") +
+      theme_minimal()
+  })
+  
+  output$cdfPlot <- renderPlot({
+    x <- 0:input$n
+    y <- pbinom(x, size = input$n, prob = input$p)
+    df <- data.frame(x, y)
+    
+    ggplot(df, aes(x = x, y = y)) +
+      geom_step(direction = "hv", color = "blue", size = 1.2) +
+      geom_point(color = "darkblue", size = 2) +
+      labs(title = "Función de distribución acumulada (CDF)",
+           x = "x", y = "F(X ≤ x)") +
+      theme_minimal()
+  })
+}
+
+shinyApp(ui = ui, server = server)
+
+```
+
+
+```{r render-binomial-interactiva}
+#| eval: false
+#| echo: false
+quarto::quarto_render("binomial_interactiva.qmd")
+```
+
+---
+
+
+
+## Distribución binomial negativa o de Pascal, BN(*r*, *p*) 
+
+La v.a. $X$ denota el número de experimentos `fracasados` ($x$) hasta que se produce un número determinado de éxitos ($r$). 
+\begin{equation}
+P(X=x)=\binom{x+r-1}{x}q^xp^r \equiv \frac {(x+r-1)!}{(r-1)!x!}q^xp^r,
+\end{equation}
+
+::: {.callout-note}
+## Propiedades 
++ $x=0,1,...$
++ $E(X)=r\frac{q}{p}$ 
++ $Var(X)=r\frac{q}{p^2}$.
+:::
+
++ $r=1$, BN(1, $p$), se denomina **distribución geométrica, G($p$)**.
+
+
+
+## Distribución binomial negativa o de Pascal, BN(*r*, *p*)
+
+```{r binomial-negativa}
+#| echo: false
+
+# Parámetros de la distribución binomial negativa
+size <- 3      # número de éxitos requeridos
+prob <- 0.35   # probabilidad de éxito
+x <- 0:20
+
+# --- Función de cuantía (PMF) ---
+df_pmf <- data.frame(
+  x = x,
+  y = dnbinom(x, size = size, prob = prob)
+)
+
+g_pmf <- ggplot(df_pmf, aes(x = x, y = y)) +
+  geom_segment(aes(xend = x, yend = 0), color = "deeppink", size = 1.2) +
+  geom_point(color = "darkmagenta", size = 2) +
+  labs(
+    title = "Función de cuantía",
+    x = "x",
+    y = "P(X = x)"
+  ) +
+  theme_minimal()
+
+# --- Función de distribución acumulada (CDF) ---
+df_cdf <- data.frame(
+  x = x,
+  y = pnbinom(x, size = size, prob = prob)
+)
+
+g_cdf <- ggplot(df_cdf, aes(x = x, y = y)) +
+  geom_step(direction = "hv", color = "purple", size = 1.2) +
+  geom_point(color = "darkviolet", size = 2) +
+  labs(
+    title = "Función de distribución",
+    x = "x",
+    y = "F(X ≤ x)"
+  ) +
+  theme_minimal()
+
+# --- Combinar los dos gráficos lado a lado ---
+g_pmf + g_cdf
+```
+
+
+
+## Distribución de Poisson, P($\bf{\lambda}$)
+
+Representa la ocurrencia de un suceso se encuentra distribuida a lo largo de un tiempo (o espacio) dado. 
+
+**Función de cuantía:**
+\begin{equation}
+P(X=x)=\frac{e^\lambda\lambda^x}{x!}.
+\end{equation}
+
++ $x=0,1,2,...$, numero de ocurrenicas
++ $\lambda$ = media de ocurrencias por unidad de tiempo (o espacio) de forma aleatoria e independiente. 
+
+
+::: {.callout-note}
+## Propiedades 
+
++ $E(X)=\lambda$  
++ $Var(X)=\lambda$
+:::
+
+## Distribución de Poisson, P($\bf{\lambda}$)
+
+```{r poisson}
+#| echo: false
+
+
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(patchwork)
+
+# Valores de x
+x <- 0:20
+
+# Valores de lambda a graficar
+lambdas <- c(1, 2, 3, 4)
+
+# --- PMF para todos los lambdas ---
+df_pmf <- expand.grid(x = x, lambda = lambdas) %>%
+  mutate(y = dpois(x, lambda = lambda))
+
+g_pmf <- ggplot(df_pmf, aes(x = x, y = y)) +
+  geom_segment(aes(xend = x, yend = 0), color = "firebrick", size = 1.2) +
+  geom_point(color = "darkred", size = 2) +
+  facet_wrap(~lambda, nrow = 1) +
+  labs(
+    title = "Función de cuantía",
+    x = "x",
+    y = "P(X = x)"
+  ) +
+  theme_minimal()
+
+# --- CDF para todos los lambdas ---
+df_cdf <- expand.grid(x = x, lambda = lambdas) %>%
+  mutate(y = ppois(x, lambda = lambda))
+
+g_cdf <- ggplot(df_cdf, aes(x = x, y = y)) +
+  geom_step(direction = "hv", color = "blue", size = 1.2) +
+  geom_point(color = "navy", size = 2) +
+  facet_wrap(~lambda, nrow = 1) +
+  labs(
+    title = "Función de distribución",
+    x = "x",
+    y = "F(X ≤ x)"
+  ) +
+  theme_minimal()
+
+# --- Mostrar ambos gráficos uno debajo del otro ---
+g_pmf / g_cdf
+```
+
+
+# Modelos continuos 📈 {background-color="#AB5484"} 
+
+
+## Distribución normal N($\bf\mu$, $\bf\sigma$)
+
+La distribución normal, de Gauss o gaussiana tiene una gran importancia debido a que un gran número de fenómenos aleatorios se puede modelizar a partir de ella (TCL). 
+
+>Coeficiente intelectual (CI): suele modelarse con una N(100,15).
+
+```{r}
+#| echo: false
+
+library(ggplot2)
+
+# Datos
+x <- seq(50, 150, 0.1)
+media <- 100
+sd <- 15
+df <- data.frame(
+  x = x,
+  y = dnorm(x, mean = media, sd = sd)
+)
+
+# Crear gráfico
+ggplot(df, aes(x, y)) +
+  geom_line(color = "steelblue", size = 1.3) +
+  
+  # Rellenar el área central (entre 85 y 115)
+  geom_area(data = subset(df, x >= media - sd & x <= media + sd),
+            aes(x, y), fill = "skyblue", alpha = 0.4) +
+  
+  # Media y desviaciones estándar
+  geom_vline(xintercept = media, color = "red", linetype = "dashed", size = 1) +
+  geom_vline(xintercept = media - sd, color = "gray40", linetype = "dotted") +
+  geom_vline(xintercept = media + sd, color = "gray40", linetype = "dotted") +
+  
+  # Texto explicativo
+  annotate("text", x = media, y = 0.018, label = "Media = 100", color = "red", vjust = -1) +
+  annotate("text", x = media - sd, y = 0.008, label = "-1 DT (85)", color = "gray40", vjust = -1) +
+  annotate("text", x = media + sd, y = 0.008, label = "+1 DT (115)", color = "gray40", vjust = -1) +
+  
+  labs(
+    title = "Distribución del coeficiente intelectual (CI)",
+    subtitle = "Aproximadamente el 68% de las personas tienen un CI entre 85 y 115",
+    x = "Puntuación del CI",
+    y = "Densidad de probabilidad"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+
+## Distribución normal N($\bf\mu$, $\bf\sigma$)
+
+Función de densidad:
+\begin{equation}
+f(x)=\frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}.
+\end{equation}
+
+::: {.callout-note}
+## Propiedades 
+
++ $E(X)=\mu$  
++ $Var(X)=\sigma^2$
+:::
+
+
+```{r normal}
+#| echo: false
+
+library(ggplot2)
+library(gridExtra)
+
+# Secuencia de valores
+x <- seq(-5, 5, 0.01)
+
+# Crear un data frame con todas las curvas
+df <- data.frame(
+  x = rep(x, 3),
+  y = c(dnorm(x, 0, 1), dnorm(x, 0, 1.5), dnorm(x, 0, 2)),
+  type = rep("Densidad", length(x)*3),
+  sd = factor(rep(c("1", "1.5", "2"), each = length(x)))
+)
+
+df_dist <- data.frame(
+  x = rep(x, 3),
+  y = c(pnorm(x, 0, 1), pnorm(x, 0, 1.5), pnorm(x, 0, 2)),
+  type = rep("Distribución", length(x)*3),
+  sd = factor(rep(c("1", "1.5", "2"), each = length(x)))
+)
+
+# Gráfico de densidad
+p1 <- ggplot(df, aes(x = x, y = y, color = sd)) +
+  geom_line(size = 1) +
+  labs(title = "Función de densidad", x = "x", y = "P(x)", color = "Desviación") +
+  theme_minimal() +
+  scale_color_manual(values = c("1" = "blue", "1.5" = "red", "2" = "darkgreen"))
+
+# Gráfico de distribución
+p2 <- ggplot(df_dist, aes(x = x, y = y, color = sd)) +
+  geom_line(size = 1) +
+  labs(title = "Función de distribución", x = "x", y = "F(x)", color = "Desviación") +
+  theme_minimal() +
+  scale_color_manual(values = c("1" = "blue", "1.5" = "red", "2" = "darkgreen"))
+
+# Mostrar los dos gráficos lado a lado
+grid.arrange(p1, p2, ncol = 2)
+
+```
+
+
++ **Propiedad aditiva o reproductiva:** las combinaciones lineales de distribuciones normales independientes siguen siendo distribuciones normales. Si se consideran $n$ variables aleatorias independientes con distribuciones $N(\mu_i,\sigma_i)$, cualquier combinación lineal cumple:
+\begin{equation}
+\beta_0+\beta_1X_1+...+\beta_nX_n=\beta_0 + \sum_{i=1}^{n}\beta_iX_i \sim N \left( \beta_0+\sum_{i=1}^{n}\beta_i\mu_i, \sqrt{\sum_{i=1}^{n}\beta_i^2\sigma_i^2} \right).
+\end{equation}
+
+En particular, si $X\sim N(\mu,\sigma)$, la variable  $Z=\frac{X-\mu}{\sigma} \sim N(0,1)$, y se conoce como **normal estándar** o **normal tipificada**.
+
+
+
+## Distribución gamma, $\bf\Gamma$($\bf\alpha$, $\bf\beta$)
+
+La **distribución gamma** es útil en el contexto de los fenómenos de Poisson o cuando se trata de asignar probabilidades al tiempo de espera (o la vida útil) hasta que ocurre un número determinado de sucesos  ($\alpha$), suponiendo que $\beta$ es el tiempo medio entre ocurrencias de un suceso.
+
+Esta distribución toma valores positivos y su función de densidad viene dada por la expresión:
+\begin{equation}
+f(x) = \frac {1}{\beta^\alpha \Gamma (\alpha)}x^{\alpha-1}e^{-x/\beta},
+\end{equation}
+donde $\Gamma( \alpha)= \int_0^\infty x^{\alpha-1}e^{-x}dx=(\alpha -1)!$ si $\alpha$ es un número natural.
+
+
+::: {.callout-note}
+## Propiedades 
+
++ $E(X)=\alpha\beta$  
++ $Var(X)=\alpha\beta^2$
++ $\alpha$ es conocido como **parámetro de forma**; si $\alpha\leq1$, la función de densidad tiene forma de "L"; si $\alpha>1$, la distribución es campaniforme, con asimetría positiva, y conforme va aumentando, el centro de la distribución se desplaza hacia la derecha.
++ $\beta$ se conoce como **parámetro de escala** y determina el alcance de la asimetría positiva.
+
+:::
+
+El **caso particular** de que $\alpha=1$ se denomina **distribución exponencial** de parámetro $\beta$.
+
+
+## Distribución gamma, $\bf\Gamma$($\bf\alpha$, $\bf\beta$)
+
+```{r}
+#| echo: false
+
+library(ggplot2)
+
+# Parámetros del ejemplo
+alpha <- 3     # número de sucesos (litros acumulados)
+beta <- 2      # tiempo medio entre gotas (segundos)
+x <- seq(0, 30, 0.1)
+
+# Densidad teórica
+df <- data.frame(
+  x = x,
+  y = dgamma(x, shape = alpha, scale = beta)
+)
+
+# Simulación de 10.000 realizaciones del tiempo total hasta 3 "litros"
+set.seed(123)
+sim <- rgamma(10000, shape = alpha, scale = beta)
+
+# Gráfico comparando teoría y simulación
+ggplot() +
+  geom_histogram(aes(x = sim, y = ..density..),
+                 bins = 40, fill = "skyblue", color = "white", alpha = 0.6) +
+  geom_line(data = df, aes(x = x, y = y),
+            color = "darkblue", size = 1.3) +
+  geom_vline(xintercept = mean(sim), color = "red", linetype = "dashed", size = 1) +
+  labs(
+    title = "Distribución Gamma: Tiempo hasta acumular 3 litros de agua 💧",
+    subtitle = expression(paste(alpha, " = 3  (litros),   ", beta, " = 2  (segundos por gota)")),
+    x = "Tiempo total (segundos)",
+    y = "Densidad de probabilidad"
+  ) +
+  annotate("text", x = mean(sim) + 2, y = 0.05,
+           label = paste0("Media ≈ ", round(mean(sim), 2), " seg"),
+           color = "red", hjust = 0) +
+  theme_minimal(base_size = 14)
+```
+
+
+
+
+## Distribución Chi--cuadrado de Pearson,  $\bf \chi_n ^2$
+
+Sean $X_1, X_2, ....,X_n$ v.a. independientes, todas distribuidas según una $N(0,1)$. La suma de sus cuadrados sigue una distribución $\Gamma (\frac {n}{2} , 2 )$, que se denomina **distribución Chi--cuadrado**:
+\begin{equation}
+\sum_{i=1}^n X_i^2 \sim \chi^2_n \equiv \Gamma ( \frac {n}{2} , 2 ).
+\end{equation}
+
++ $n$: **grados de libertad**. 
+
+La forma funcional de su densidad y distribución son casos particulares de la gamma. 
+
+::: {.callout-note}
+## Propiedades 
+
++ $E(X)= n$  
++ $Var(X)= 2n$
+:::
+
+
+## Distribución *t*--Student
+
+Se dice que una v.a. $X$ sigue una distribución *t*--Student con $n$ **grados de libertad** si es el cociente entre una distribución normal estándar y la raíz de una $\chi^2_n$ dividida entre sus grados de libertad, ambas independientes: 
+
+\begin{equation}
+X \sim \frac{N(0,1)}{\sqrt{\chi^2_n /n}}.
+\end{equation} 
+
+Su función de densidad viene dada por:
+\begin{equation}
+f(x)=\frac{\Gamma((n+1)/2)}{\sqrt{n\pi}\Gamma(n/2)}(1+x^2/n)^{-(n+1)/2},
+\end{equation}
+con media $E(X)=0$ y varianza $Var(X)=\frac{n}{n-2}$, siendo $n>2$. 
+
+::: {.callout-note}
+Para valores de $n$ mayores que 30, la distribución *t*--Student y la $N(0,1)$ prácticamente coinciden.
+:::
+
+
+## Distribución *t*--Student
+
+```{r t-student}
+#| echo: false
+#| eval: false
+
+library(ggplot2)
+library(dplyr)
+library(gganimate)
+library(gifski)
+
+# Secuencia de valores
+
+x <- seq(-4, 4, 0.01)
+
+# Grados de libertad para la animación
+
+dfs <- seq(1, 30, by = 1)  # animamos desde 1 hasta 30
+
+# Crear data frame con densidades
+
+df_pdf <- expand.grid(x = x, df = dfs) %>%
+mutate(y = dt(x, df = df))
+
+# Normal estándar para referencia
+
+df_normal <- data.frame(x = x, y = dnorm(x))
+
+# Gráfico animado
+
+g_anim <- ggplot(df_pdf, aes(x = x, y = y)) +
+geom_line(color = "steelblue", size = 1.2) +
+geom_line(data = df_normal, aes(x = x, y = y),
+color = "black", linetype = "dashed", size = 1) +
+labs(
+title = "Distribución t-Student vs Normal estándar",
+subtitle = 'Grados de libertad: {closest_state} | Línea negra discontinua: N(0,1)',
+x = "x",
+y = "Densidad f(x)"
+) +
+theme_minimal(base_size = 14) +
+transition_states(df, transition_length = 2, state_length = 1) +  # <-- ahora correcto
+ease_aes('linear') +
+shadow_mark(alpha = 0.2, size = 0.5) +
+enter_fade() +
+exit_fade()
+
+# Renderizar animación en Quarto
+
+anim <- animate(
+g_anim,
+nframes = length(dfs),
+fps = 10,
+width = 800,
+height = 500,
+renderer = gifski_renderer()
+)
+
+
+anim_save("t_student.gif", anim)
+
+```
+
+
+![](t_student.gif){fig-align="center" width="70%"}
+
+
+## Distribución F de Snedecor
+
+$F$ de Snedecor con $n$ y $m$ grados de libertad como el cociente de dos distribuciones $\chi^2$ independientes divididas entre sus grados de libertad, $F_{n,m} = \frac {\chi^2_{n}/n}{\chi^2_{m}/m}$.
+
+La función de densidad $F_{n,m}$ viene dada por:
+\begin{equation}
+f(x)=\frac{\Gamma(\frac{n+m}{2})}{\Gamma(\frac{n}{2})\Gamma(\frac{m}{2})}\left(\frac{n}{m}\right)^{\frac{n}{2}}\frac{x^{\frac{n-2}{2}}}{(1+\frac{nx}{m})^{\frac{n+m}{2}}}.
+\end{equation}
+con media $E(X)=\frac{m}{m-2}$, siendo $m>2$ y varianza $Var(X)=\frac{2m^2(n+m-2)}{n(m-2)^2(m-4)}$, cuando $m>4$.
+
+
+## Distribución F de Snedecor
+
+```{r 150014FSnedecor2}
+#| echo: false
+# -------------------------------------------------------
+# Distribución F de Snedecor — funciones de densidad y distribución
+# Visualización ordenada con facet_wrap()
+# -------------------------------------------------------
+
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+# --- Valores del eje X ---
+x <- seq(0, 4, 0.01)
+
+# --- Combinaciones de grados de libertad ---
+parametros <- tribble(
+  ~df1, ~df2,
+  5, 10,
+  10, 5,
+  5, 5,
+  20, 10
+)
+
+# --- Generar los datos ---
+df_plot <- parametros %>%
+  mutate(combinacion = paste0("df1 = ", df1, ", df2 = ", df2)) %>%
+  group_by(combinacion) %>%
+  do({
+    tibble(
+      x = x,
+      densidad = df(x, .$df1, .$df2),
+      distribucion = pf(x, .$df1, .$df2)
+    )
+  }) %>%
+  pivot_longer(cols = c(densidad, distribucion),
+               names_to = "tipo",
+               values_to = "valor")
+
+# --- Ajustar etiquetas más limpias ---
+df_plot <- df_plot %>%
+  mutate(tipo = ifelse(tipo == "densidad", "f(x)", "F(x)"))
+
+# --- Gráfico con facet_wrap() ---
+ggplot(df_plot, aes(x = x, y = valor, color = combinacion)) +
+  geom_line(linewidth = 1.1) +
+  facet_wrap(~tipo + combinacion, ncol = 4, scales = "free_y") +
+  scale_color_brewer(palette = "Dark2") +
+  labs(
+    title = "Distribución F de Snedecor para distintos grados de libertad",
+   # subtitle = "Fila superior: densidad  |  Fila inferior: distribución acumulada",
+    x = "x",
+    y = "Valor",
+    color = "Grados de libertad"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "bottom",
+    strip.text = element_text(size = 12, face = "bold"),
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold")
+  )
+
+
+```
+
+
+## Teorema central del límite   {.smaller}
+
+Si $X_1,..., X_n$ son v.a. $iid$ con media $\mu$ y desviación típica $\sigma$, entonces 
+$$\sum_{i=1}^n X_i \approx N(n\mu; \sqrt{n} \sigma)$$
+
+
+```{r TCL}
+#| echo: false
+#| eval: false
+
+library(ggplot2)
+library(dplyr)
+library(gganimate)
+
+set.seed(123)
+
+# Parámetros de la variable original (tiempo entre autos)
+lambda <- 1       # tasa media de autos por minuto
+n_sim <- 5000     # número de repeticiones para cada tamaño de muestra
+tamanos <- c(1, 5, 10, 30, 50)  # tamaños de muestra
+
+# Generar medias muestrales
+df_list <- lapply(tamanos, function(n) {
+  medias <- replicate(n_sim, mean(rexp(n, rate = lambda)))
+  data.frame(
+    media = medias,
+    n = n
+  )
+})
+
+df <- bind_rows(df_list)
+
+# Normal teórica para comparación
+df_normal <- df %>%
+  group_by(n) %>%
+  summarise(mu = 1/lambda,
+            sigma = sqrt(1/(lambda^2 * n))) %>%
+  rowwise() %>%
+  do(data.frame(
+    x = seq(0, 4, length.out = 200),
+    y = dnorm(seq(0, 4, length.out = 200), mean = .$mu, sd = .$sigma),
+    n = .$n
+  ))
+
+# Gráfico animado
+g_tcl <- ggplot(df, aes(x = media)) +
+  geom_histogram(aes(y = ..density..), bins = 15,
+                 fill = "skyblue", color = "white", alpha = 0.7) +
+  geom_line(data = df_normal, aes(x = x, y = y),
+            color = "red", size = 1.2) +
+  labs(
+    title = "Teorema Central del Límite: Tiempo entre autos en un peaje",
+    subtitle = "Tamaño de muestra: {closest_state} | Variable original: Exponencial (tiempo entre autos)",
+    x = "Media muestral del tiempo (minutos)",
+    y = "Densidad"
+  ) +
+  theme_minimal(base_size = 14) +
+  transition_states(n, transition_length = 2, state_length = 1) +
+  ease_aes('linear') +
+  enter_fade() + exit_fade()
+
+# Renderizar animación
+tcl_anim<- animate(g_tcl, nframes = length(tamanos)*10, fps = 10, width = 800, height = 500)
+
+anim_save("tcl_anim.gif", tcl_anim)
+
+```
+
+
+![](tcl_anim.gif)
+
+
+
+## Distribuciones de probabilidad en **R** {background-color="#AB5484"} 
+
+
+Distribución|Tipo de modelo |Notación | Función en **R**
+:----------:|:---------:|:---------:|:----:
+Binomial | discreto | $B(n, p)$| `binom()`
+Binomial negativa | discreto |$BN(r, p)$| `nbinom()`
+Geométrica | discreto | $G(p)$| `geom()` 
+Poisson | discreto | P($\lambda$)| `pois()`
+Normal | continuo | $N(\mu, \sigma)$| `norm()`
+Gamma | continuo  | $\Gamma(\alpha,\beta)$ | `gamma()`
+Exponencial | continuo | $exp (\beta)$| `exp()` 
+Chi--cuadrado | continuo | $\chi^2_n$ |`chisq()`
+*t*--Student | continuo | $t_n$ | `t()`
+*F* de Snedecor | continuo  | $F_{n,m}$ | `f()`
+
+
+
+## Ejemplo de distribuciones discretas con **R** 💻 {.smaller background-color="black"}
+
+Sea un algoritmo de identificación que trata un número muy elevado de imágenes, teniendo acreditada una tasa de error del 20% en caso de personas y del 5% para el resto de imágenes. Supóngase que las imágenes de personas son el 25% del total de imágenes.
+
+a) Si se analizan 10 imágenes de personas, calcúlese la probabilidad de que identifique correctamente siete.
+
+Denominando $X$ al número de imágenes de personas correctamente clasificadas, se tiene que $X \sim B(10;0,8)$. Se pide $P(X=7)$:
+```{r 150014ej01}
+dbinom(7, size = 10, prob = 0.8)
+```
+b) Para el resto de imágenes, calcúlese la probabilidad de que identifique correctamente como mucho 50 hasta que se produzca el segundo error.
+
+Denominando $Y$ al número de imágenes correctamente identificadas hasta el segundo error, se tiene que $Y \sim BN(2;0,05)$. Se pide $P(Y \leq 50)$:
+```{r 150014ej02}
+pnbinom(50, size = 2, prob = 0.05)
+```
+c) Históricamente, el número medio diario de imágenes incorrectamente clasificadas es de 7. Calcular la probabilidad de que un día seleccionado al azar clasifique incorrectamente entre 6 y 9 imágenes.
+
+Denominando $T$ al número de imágenes incorrectamente identificadas en un día, se tiene que $T \sim P(\lambda = 7)$. Se pide $P(6 \leq T \leq 9) = P(T \leq 9) - P(T \leq 5)$:
+```{r 150014ej03}
+ppois(9, 7, lower.tail = TRUE) - ppois(5, 7, lower.tail = TRUE)
+```
+d) Calcúlese la probabilidad de que en un lote de 20 imágenes del mismo tipo todas sean correctamente clasificadas.
+
+Como no se especifica el tipo de imágenes, hay que calcular dicha probabilidad condicionada a cada grupo y utilizar el teorema de la probabilidad total: 
+
+\begin{equation}
+P(acierto)=P(acierto/personas)\cdot P(personas)+P(acierto/otras) \cdot P(otras).
+\end{equation}
+
+```{r 150014ej04}
+acierto_personas <- dbinom(0, 20, 0.2)
+acierto_otras <- dbinom(0, 20, 0.05)
+acierto_total <- acierto_personas * 0.25 + acierto_otras * 0.75
+acierto_total
+```
+e) Si se han clasificado correctamente las 20 imágenes del lote, calcúlese la probabilidad de que correspondan a imágenes de personas.
+
+En este caso hay que utilizar el teorema de Bayes: 
+
+\begin{equation}
+(personas/acierto)= \frac {P(acierto/personas)\dot (personas)}{P(acierto)}.
+\end{equation}
+
+```{r 150014ej05}
+acierto_personas * 0.25 / acierto_total
+```
+
+
+
+## Ejemplo de una distribución normal con **R**  💻 {.smaller background-color="black"}
+
+Las calificaciones (de 0 a 10) en un curso de estadística siguen una de distribución normal $N(6; 1,25)$, $X \sim N(6; 1,25)$. Calcúlese:
+
+a) La probabilidad de que una persona obtenga una calificación inferior a 4.
+
+```{r 150014ej06}
+pnorm(4, mean = 6, sd = 1.25)
+``` 
+
+b) El número esperado de personas que obtendrán sobresaliente (9 o más) en un grupo de 60 personas.
+
+```{r 150014ej07}
+p <- pnorm(9, 6, 1.25, lower.tail = FALSE)
+p
+# En un grupo de 60 personas, redondeando a un número entero
+round(60 * p)
+```
+
+
+c) La nota mínima para estar en el 30% de personas con mejores calificaciones.
+
+```{r 150014ej08}
+qnorm(0.7, 6, 1.25)
+```
+
+d) En un curso de informática las calificaciones siguen una de distribución normal $N(5; 1,75)$, independientes de las de estadística. Calcular la probabilidad de que una persona matriculada en ambos cursos saque mayor calificación en estadística. 
+
+Llamando $X=C_e-C_i$ a la diferencia entre las calificaciones en estadística ($C_e$) y en informática ($C_i$), ambas normales e independientes, la distribución de $X$ será $X \sim N \left (6-5, \sqrt{1.25^2+1.75^2} \right )$. Se pide $P(X>0)$.
+
+```{r 150014ej09}
+pnorm(0, mean = 1, sd = sqrt(1.25^2 + 1.75^2), lower.tail = FALSE)
+```
+
+```{r 150014graf2}
+media <- 1
+desv <- sqrt(1.25^2 + 1.75^2)
+
+area_n <- function(media, desv, lb, ub, ...) {
+  x <- seq(media - 4 * desv, media + 4 * desv, 0.05)
+  
+  if (missing(lb)) lb <- min(x)
+  if (missing(ub)) ub <- max(x)
+  
+  # Curva de densidad
+  plot(x, dnorm(x, media, desv),
+       ylab = "P(x)", xlab = "x",
+       main = "Probabilidad",
+       type = "l", lty = 1, lwd = 2)
+  
+  # Área bajo la curva entre lb y ub
+  x2 <- seq(lb, ub, 0.05)
+  y2 <- dnorm(x2, media, desv)
+  
+  polygon(c(lb, x2, ub), c(0, y2, 0), col = "lightblue")
+  
+  # (Opcional) Mostrar el valor numérico del área
+  area <- pnorm(ub, media, desv) - pnorm(lb, media, desv)
+  cat("Área bajo la curva entre", lb, "y", ub, "=", round(area, 4), "\n")
+}
+
+# Ejemplo de uso
+area_n(media, desv, 0, 10)
+
+```
+
+
+
+# (v) ¿Qué hemos aprendido? `r emo::ji("brain")` {background-color="black"}
+
++ La teoría de la probabilidad proporciona reglas de comportamiento que permiten la ordenación y toma de decisiones en situaciones donde prevalecen condiciones de incertidumbre.
+
+    
+Los modelos de distribución de probabilidad más usuales en la práctica son:
+    + Para variables **discretas**, el binomial, el binomial negativo y el Poisson (junto a sus casos particulares). 
+        
+    + Para variables **continuas**, los modelos más frecuentes son el normal, el gamma, el *t*-Student, el Chi--cuadrado y el $F$ de Snedecor (así como sus casos particulares). 
+        
+Estos modelos facilitan el cálculo de probabilidades en, prácticamente, cualquier proyecto de las ciencias sociales, técnicas y naturales.
+
+
+## Referencias
